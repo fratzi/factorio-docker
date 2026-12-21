@@ -20,6 +20,8 @@ La estructura de `/factorio` y los ajustes de las partidas guardadas, los mods, 
 
 ## 1. Instalación
 
+Usa `ghcr.io/fratzi/factorio-docker:latest` para obtener la imagen más reciente o `:1.0.0` para fijar la versión del contenedor. Ambas son compatibles con AMD64 y ARM64. Instala Factorio por separado.
+
 ¿Ya tienes un servidor? Consulta primero la sección [Servidores existentes y Dockhand](#servidores-existentes-y-dockhand).
 
 Necesitas Linux, Docker Compose, Git, Bash, GNU coreutils, wget, tar y xz.
@@ -60,7 +62,8 @@ Por defecto, el servidor carga la partida más reciente o crea un mundo si `save
 ## 3. Inicio y conexión
 
 ```bash
-docker compose up -d --build
+docker compose pull
+docker compose up -d
 docker compose logs -f factorio
 ```
 
@@ -78,14 +81,16 @@ docker compose start factorio
 
 Las versiones anteriores se conservan en `/opt/factorio/headless.previous.*`. Si el índice de actualizaciones de seguridad de Ubuntu no está disponible, el servidor muestra una advertencia y continúa el inicio.
 
-Para crear una imagen **sin privilegios de root**, ejecuta `docker build --pull --target rootless -t localhost/factorio:ubuntu-rootless ./docker`. Concede permisos de escritura a `1000:1000` sobre los datos del servidor. Vuelve a crear la imagen para actualizar el sistema operativo.
+Para actualizar el contenedor, ejecuta `docker compose pull && docker compose up -d`. La imagen `:rootless` necesita permisos de escritura para `1000:1000` y solo recibe parches del sistema al actualizar la imagen.
 
 ## Servidores existentes y Dockhand
 
-Antes del paso 1, detén el servidor anterior y haz una copia de seguridad de `/opt/factorio`. Conserva la configuración, el montaje `/opt/factorio:/factorio`, la red y el puerto UDP. Si usas Dockhand, sustituye el paso 3 por el siguiente comando para crear la imagen localmente. Después, vuelve a desplegar el stack con `image: localhost/factorio:ubuntu` y `pull_policy: never`.
+Antes del paso 1, detén el servidor anterior y haz una copia de seguridad de `/opt/factorio`. Conserva la configuración, el montaje `/opt/factorio:/factorio`, la red y el puerto UDP. En Dockhand, sustituye la línea de la imagen como se muestra abajo y elimina `build` y `pull_policy: never` si aparecen. En lugar del paso 3, descarga la imagen y vuelve a desplegar el stack.
 
-```bash
-docker build --pull -t localhost/factorio:ubuntu ./docker
+```yaml
+services:
+  factorio:
+    image: ghcr.io/fratzi/factorio-docker:latest
 ```
 
 [Licencia MIT](../LICENSE) · Factorio es propiedad de Wube Software.

@@ -20,6 +20,8 @@ Die Verzeichnisstruktur unter `/factorio` und die Einstellungen für Spielständ
 
 ## 1. Installation
 
+Nutze `ghcr.io/fratzi/factorio-docker:latest` für das aktuelle Image oder `:1.0.0` für eine feste Containerversion. Beide unterstützen AMD64 und ARM64. Factorio installierst du separat.
+
 Du betreibst bereits einen Server? Lies zuerst den Abschnitt [Bestehende Server und Dockhand](#bestehende-server-und-dockhand).
 
 Du brauchst Linux, Docker Compose, Git, Bash, GNU coreutils, wget, tar und xz.
@@ -60,7 +62,8 @@ Standardmäßig lädt der Server den neuesten Spielstand. Ist `saves/` leer, ers
 ## 3. Starten und verbinden
 
 ```bash
-docker compose up -d --build
+docker compose pull
+docker compose up -d
 docker compose logs -f factorio
 ```
 
@@ -78,14 +81,16 @@ docker compose start factorio
 
 Vorherige Versionen bleiben unter `/opt/factorio/headless.previous.*` erhalten. Ist der Ubuntu-Paketindex für Sicherheitsupdates nicht erreichbar, startet der Server mit einer Warnung.
 
-Das **Rootless-Image** baust du mit `docker build --pull --target rootless -t localhost/factorio:ubuntu-rootless ./docker`. Gib `1000:1000` Schreibzugriff auf die Serverdaten. Für Betriebssystemupdates musst du das Image neu bauen.
+Mit `docker compose pull && docker compose up -d` aktualisierst du den Container. Das Image `:rootless` benötigt Schreibrechte für `1000:1000` und erhält Systemupdates nur über neue Images.
 
 ## Bestehende Server und Dockhand
 
-Stoppe vor Schritt 1 den alten Server und sichere `/opt/factorio`. Behalte deine Einstellungen, den Mount `/opt/factorio:/factorio`, das Netzwerk und den UDP-Port bei. Für Dockhand baust du statt Schritt 3 das Image lokal und stellst den Stack mit `image: localhost/factorio:ubuntu` und `pull_policy: never` neu bereit.
+Stoppe vor Schritt 1 den alten Server und sichere `/opt/factorio`. Behalte deine Einstellungen, den Mount `/opt/factorio:/factorio`, das Netzwerk und den UDP-Port bei. In Dockhand ersetzt du die Image-Zeile wie unten gezeigt und entfernst gegebenenfalls `build` und `pull_policy: never`. Lade anstelle von Schritt 3 das Image herunter und stelle den Stack neu bereit.
 
-```bash
-docker build --pull -t localhost/factorio:ubuntu ./docker
+```yaml
+services:
+  factorio:
+    image: ghcr.io/fratzi/factorio-docker:latest
 ```
 
 [MIT-Lizenz](../LICENSE) · Factorio gehört Wube Software.

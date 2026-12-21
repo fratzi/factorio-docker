@@ -20,6 +20,8 @@ De mapstructuur onder `/factorio` en de instellingen voor opgeslagen spellen, mo
 
 ## 1. Installeren
 
+Gebruik `ghcr.io/fratzi/factorio-docker:latest` voor de nieuwste image of `:1.0.0` voor een vaste containerversie. Beide ondersteunen AMD64 en ARM64. Installeer Factorio apart.
+
 Heb je al een server? Lees dan eerst [Bestaande servers en Dockhand](#bestaande-servers-en-dockhand).
 
 Je hebt Linux, Docker Compose, Git, Bash, GNU coreutils, wget, tar en xz nodig.
@@ -60,7 +62,8 @@ Standaard laadt de server het laatst opgeslagen spel. Als `saves/` leeg is, maak
 ## 3. Starten en verbinding maken
 
 ```bash
-docker compose up -d --build
+docker compose pull
+docker compose up -d
 docker compose logs -f factorio
 ```
 
@@ -78,14 +81,16 @@ docker compose start factorio
 
 Eerdere versies blijven bewaard in `/opt/factorio/headless.previous.*`. Als de index voor Ubuntu-beveiligingsupdates onbereikbaar is, start de server met een waarschuwing.
 
-Bouw de **rootless** image met `docker build --pull --target rootless -t localhost/factorio:ubuntu-rootless ./docker`. Geef `1000:1000` schrijfrechten op de servergegevens. Bouw de image opnieuw voor updates van het besturingssysteem.
+Werk de container bij met `docker compose pull && docker compose up -d`. De image `:rootless` vereist schrijfrechten voor `1000:1000` en krijgt alleen systeemupdates via nieuwe images.
 
 ## Bestaande servers en Dockhand
 
-Stop de oude server vóór stap 1 en maak een back-up van `/opt/factorio`. Behoud je instellingen, de koppeling `/opt/factorio:/factorio`, het netwerk en de UDP-poort. Gebruik je Dockhand? Bouw dan in plaats van stap 3 de image lokaal met de onderstaande opdracht en implementeer je stack opnieuw met `image: localhost/factorio:ubuntu` en `pull_policy: never`.
+Stop de oude server vóór stap 1 en maak een back-up van `/opt/factorio`. Behoud je instellingen, de koppeling `/opt/factorio:/factorio`, het netwerk en de UDP-poort. Vervang in Dockhand de imageregel zoals hieronder en verwijder `build` en `pull_policy: never` als ze aanwezig zijn. Download in plaats van stap 3 de image en implementeer de stack opnieuw.
 
-```bash
-docker build --pull -t localhost/factorio:ubuntu ./docker
+```yaml
+services:
+  factorio:
+    image: ghcr.io/fratzi/factorio-docker:latest
 ```
 
 [MIT-licentie](../LICENSE) · Factorio is eigendom van Wube Software.

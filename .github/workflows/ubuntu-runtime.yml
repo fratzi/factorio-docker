@@ -125,3 +125,23 @@ jobs:
           fi
           publish rootless build-rootless
           publish latest build
+
+  verify:
+    needs: publish
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Pull and test public images without registry credentials
+        run: |
+          DOCKER_CONFIG=$(mktemp -d)
+          export DOCKER_CONFIG
+          docker compose pull factorio
+          bash tests/ubuntu-runtime.sh "$IMAGE:latest"
+          docker pull "$IMAGE:rootless"
+          bash tests/ubuntu-runtime.sh "$IMAGE:rootless" --rootless

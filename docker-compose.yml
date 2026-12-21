@@ -1,8 +1,6 @@
 services:
   factorio:
-    build: ./docker
-    image: localhost/factorio:ubuntu
-    pull_policy: build
+    image: ghcr.io/fratzi/factorio-docker:latest
     restart: unless-stopped
     stop_grace_period: 2m
     ports:

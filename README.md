@@ -20,6 +20,8 @@ The `/factorio` data layout, saves, mods, Space Age and RCON follow upstream con
 
 ## 1. Install
 
+Use `ghcr.io/fratzi/factorio-docker:latest` for the current image or `:1.0.0` to pin the container version. Both support AMD64 and ARM64. Install Factorio separately.
+
 Already running a server? Read [Existing servers and Dockhand](#existing-servers-and-dockhand) first.
 
 Requires Linux, Docker Compose, Git, Bash, GNU coreutils, wget, tar and xz.
@@ -60,7 +62,8 @@ By default, the server loads the newest save or creates a world if `saves/` is e
 ## 3. Start and connect
 
 ```bash
-docker compose up -d --build
+docker compose pull
+docker compose up -d
 docker compose logs -f factorio
 ```
 
@@ -78,14 +81,16 @@ docker compose start factorio
 
 Previous releases stay in `/opt/factorio/headless.previous.*`. If the Ubuntu security index is unreachable, startup continues with a warning.
 
-For a **rootless** image, build with `docker build --pull --target rootless -t localhost/factorio:ubuntu-rootless ./docker`. Mount writable data for `1000:1000` and rebuild for OS updates.
+To update the container, run `docker compose pull && docker compose up -d`. The `:rootless` image needs writable data for `1000:1000` and receives OS fixes through image updates only.
 
 ## Existing servers and Dockhand
 
-Stop the old server and back up `/opt/factorio` before step 1. Keep your settings, `/opt/factorio:/factorio` mount, network and UDP port. For Dockhand, replace step 3 with a local build and redeploy your stack using `image: localhost/factorio:ubuntu` and `pull_policy: never`.
+Stop the old server and back up `/opt/factorio` before step 1. Keep your settings, `/opt/factorio:/factorio` mount, network and UDP port. In Dockhand, replace the image as shown below, remove any `build` and `pull_policy: never` entries, then pull and redeploy the stack instead of step 3.
 
-```bash
-docker build --pull -t localhost/factorio:ubuntu ./docker
+```yaml
+services:
+  factorio:
+    image: ghcr.io/fratzi/factorio-docker:latest
 ```
 
 [MIT license](LICENSE) · Factorio belongs to Wube Software.
