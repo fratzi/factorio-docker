@@ -45,9 +45,9 @@ for image in "$@"; do
   counts=$(jq -er -f "$policy" "$report")
   IFS=$'\t' read -r low medium high unresolved fixable <<< "$counts"
   echo "| $image | $low | $medium | $high | $unresolved | $fixable |" >> "$summary"
-  echo 'Severity / ID / package / installed / fixed in'
-  jq -r '.Results[].Vulnerabilities[]? |
-    [.Severity, .VulnerabilityID, .PkgName, .InstalledVersion, (.FixedVersion // "-")] | @tsv' "$report"
+  echo 'Severity / ID / target / package / installed / fixed in'
+  jq -r '.Results[] | .Target as $target | .Vulnerabilities[]? |
+    [.Severity, .VulnerabilityID, $target, .PkgName, .InstalledVersion, (.FixedVersion // "-")] | @tsv' "$report"
   if (( high + unresolved > 0 )); then
     echo "::warning::$image ($arch) has $high HIGH findings and $unresolved unfixed CRITICAL findings. Review the log."
   fi
