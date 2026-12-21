@@ -178,12 +178,22 @@ De mapstructuur onder `/factorio` en de instellingen voor opgeslagen spellen, mo
 
 [GitHub Actions](https://github.com/fratzi/factorio-docker/actions/workflows/ubuntu-runtime.yml) test beide architecturen vóór publicatie vanuit `master`. Daarna downloadt de workflow de openbare images zonder in te loggen en start ze met een testprogramma.
 
+[MIT-licentie](../LICENSE) · Factorio is eigendom van Wube Software.
+
 ## Containerbeveiliging
+
+[Meld een kwetsbaarheid privé](https://github.com/fratzi/factorio-docker/security/advisories/new). Deel geen details over kwetsbaarheden, tokens of wachtwoorden in openbare issues.
+
+### Controles in de repository
+
+- **Dependabot** gebruikt de afhankelijkheidsgraaf van GitHub om te waarschuwen voor bekende kwetsbaarheden. Malwaremeldingen zijn ingeschakeld voor ondersteunde ecosystemen. Dependabot controleert dagelijks op nieuwe versies van Docker-basisimages en GitHub Actions en opent waar mogelijk pull requests voor beveiligingsupdates.
+- **CodeQL** analyseert de C-code van de RCON-client en de GitHub Actions-workflows. **Copilot Autofix** kan oplossingen voorstellen voor ondersteunde meldingen.
+- **Push protection** kan een push blokkeren als GitHub daarin gevoelige gegevens herkent, zoals bepaalde toegangstokens.
+
+### Containerimages
 
 [Trivy](https://github.com/fratzi/factorio-docker/actions/workflows/trivy.yml) controleert de images voor AMD64 en ARM64 vóór publicatie. Elke vier uur scant GitHub Actions ook `latest`, `rootless` en `1.0.0` rechtstreeks vanuit GHCR.
 
 Alle bevindingen staan in het logboek. Elke **HIGH**-melding geeft een waarschuwing. Dat geldt ook voor **CRITICAL**-meldingen zonder beschikbare oplossing. Bij een **CRITICAL**-kwetsbaarheid met een beschikbare oplossing of een onvolledige scan mislukt de controle. Tijdens de build blokkeert dit de publicatie.
 
 De geplande scan rapporteert alleen de resultaten. Hij herstart geen servers, installeert geen updates en controleert de apart gekoppelde Factorio-bestanden niet.
-
-[MIT-licentie](../LICENSE) · Factorio is eigendom van Wube Software.

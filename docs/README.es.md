@@ -178,12 +178,22 @@ La estructura de `/factorio` y los ajustes de las partidas guardadas, los mods, 
 
 [GitHub Actions](https://github.com/fratzi/factorio-docker/actions/workflows/ubuntu-runtime.yml) prueba ambas arquitecturas antes de publicar desde `master`. Después descarga las imágenes públicas sin iniciar sesión y las ejecuta con un programa de prueba.
 
+[Licencia MIT](../LICENSE) · Factorio es propiedad de Wube Software.
+
 ## Seguridad de los contenedores
+
+[Informar de una vulnerabilidad en privado](https://github.com/fratzi/factorio-docker/security/advisories/new). Evita compartir detalles de seguridad, tokens o contraseñas en incidencias públicas.
+
+### Comprobaciones del repositorio
+
+- **Dependabot** utiliza el grafo de dependencias de GitHub para detectar vulnerabilidades conocidas. Las alertas de malware están activadas para los ecosistemas compatibles. Dependabot busca a diario nuevas versiones de las imágenes base de Docker y de las acciones de GitHub. Abre solicitudes de cambios cuando puede aplicar un parche de seguridad.
+- **CodeQL** analiza el código C del cliente RCON y los flujos de trabajo de GitHub Actions. **Copilot Autofix** puede sugerir correcciones para las alertas compatibles.
+- **Push protection** puede bloquear un envío si GitHub detecta un secreto de un tipo compatible.
+
+### Imágenes de contenedor
 
 [Trivy](https://github.com/fratzi/factorio-docker/actions/workflows/trivy.yml) analiza las imágenes AMD64 y ARM64 antes de publicarlas. Cada cuatro horas, GitHub Actions también analiza `latest`, `rootless` y `1.0.0` directamente desde GHCR.
 
 El registro incluye todos los hallazgos. Las vulnerabilidades **HIGH** y las **CRITICAL** sin parche generan advertencias. Si existe un parche para una vulnerabilidad **CRITICAL** o el análisis queda incompleto, la comprobación falla. Durante la creación de la imagen, este fallo bloquea la publicación.
 
 El análisis programado solo informa de los resultados. No reinicia servidores, no instala actualizaciones ni analiza los archivos de Factorio montados por separado.
-
-[Licencia MIT](../LICENSE) · Factorio es propiedad de Wube Software.

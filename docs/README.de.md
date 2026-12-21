@@ -178,12 +178,22 @@ Die Verzeichnisstruktur unter `/factorio` und die Einstellungen für Spielständ
 
 [GitHub Actions](https://github.com/fratzi/factorio-docker/actions/workflows/ubuntu-runtime.yml) testet beide Architekturen vor der Veröffentlichung aus `master`. Danach lädt der Workflow die öffentlichen Images ohne Anmeldung herunter und startet sie mit einem Testprogramm.
 
+[MIT-Lizenz](../LICENSE) · Factorio gehört Wube Software.
+
 ## Container-Sicherheit
+
+[Sicherheitslücke vertraulich melden](https://github.com/fratzi/factorio-docker/security/advisories/new). Bitte poste keine Details zu Sicherheitslücken, Tokens oder Passwörter in öffentlichen Issues.
+
+### Prüfungen im Repository
+
+- **Dependabot** nutzt den Abhängigkeitsgraphen von GitHub, um vor bekannten Schwachstellen zu warnen. Für unterstützte Ökosysteme sind auch Malware-Warnungen aktiviert. Dependabot prüft täglich auf neue Versionen der Docker-Basisimages und GitHub Actions und öffnet Pull Requests für geeignete Sicherheitsupdates.
+- **CodeQL** analysiert den C-Code des RCON-Clients und die Workflows von GitHub Actions. **Copilot Autofix** kann für unterstützte Warnungen Korrekturen vorschlagen.
+- **Push Protection** kann einen Push blockieren, wenn GitHub darin Zugangsdaten eines unterstützten Typs erkennt.
+
+### Container-Images
 
 [Trivy](https://github.com/fratzi/factorio-docker/actions/workflows/trivy.yml) prüft die Images für AMD64 und ARM64 vor der Veröffentlichung. Alle vier Stunden prüft GitHub Actions zusätzlich `latest`, `rootless` und `1.0.0` direkt aus GHCR.
 
 Alle Funde stehen im Protokoll. Für jeden **HIGH**-Fund und für **CRITICAL**-Funde ohne verfügbare Korrektur gibt es eine Warnung. Bei einem **CRITICAL**-Fund mit verfügbarer Korrektur oder einem unvollständigen Scan schlägt die Prüfung fehl. Beim Build blockiert das die Veröffentlichung.
 
 Der geplante Scan meldet nur Ergebnisse. Er startet keine Server neu, installiert keine Updates und erfasst die separat eingebundenen Factorio-Dateien nicht.
-
-[MIT-Lizenz](../LICENSE) · Factorio gehört Wube Software.

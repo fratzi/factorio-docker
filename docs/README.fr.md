@@ -178,12 +178,22 @@ L’organisation de `/factorio` et les réglages des sauvegardes, des mods, de S
 
 [GitHub Actions](https://github.com/fratzi/factorio-docker/actions/workflows/ubuntu-runtime.yml) teste les deux architectures avant la publication depuis `master`, puis télécharge les images publiques sans authentification et les démarre avec un programme de test.
 
+[Licence MIT](../LICENSE) · Factorio appartient à Wube Software.
+
 ## Sécurité des conteneurs
+
+[Signaler une vulnérabilité en privé](https://github.com/fratzi/factorio-docker/security/advisories/new). Ne publiez aucun détail sur une faille, aucun jeton ni aucun mot de passe dans une issue publique.
+
+### Contrôles du dépôt
+
+- **Dependabot** utilise le graphe de dépendances de GitHub pour signaler les vulnérabilités connues. Les alertes de logiciels malveillants sont activées pour les écosystèmes pris en charge. Dependabot vérifie chaque jour les versions des images Docker de base et des actions GitHub. Il ouvre des pull requests pour les correctifs de sécurité compatibles.
+- **CodeQL** analyse le code C du client RCON et les workflows GitHub Actions. **Copilot Autofix** peut proposer des correctifs pour les alertes prises en charge.
+- **Push protection** peut bloquer un envoi si GitHub y détecte un secret d’un type pris en charge.
+
+### Images de conteneurs
 
 [Trivy](https://github.com/fratzi/factorio-docker/actions/workflows/trivy.yml) analyse les images AMD64 et ARM64 avant leur publication. Toutes les quatre heures, GitHub Actions analyse aussi `latest`, `rootless` et `1.0.0` directement depuis GHCR.
 
 Le journal répertorie toutes les vulnérabilités. Celles de niveau **HIGH** et celles de niveau **CRITICAL** sans correctif déclenchent un avertissement. Une vulnérabilité **CRITICAL** avec correctif ou une analyse incomplète fait échouer le contrôle. Lors de la construction, cet échec bloque la publication.
 
 L’analyse planifiée se limite à signaler les résultats. Elle ne redémarre aucun serveur, n’installe aucune mise à jour et ne couvre pas les fichiers de Factorio montés séparément.
-
-[Licence MIT](../LICENSE) · Factorio appartient à Wube Software.

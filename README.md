@@ -183,12 +183,22 @@ The `/factorio` data layout, saves, mods, Space Age and RCON follow upstream con
 
 [GitHub Actions](https://github.com/fratzi/factorio-docker/actions/workflows/ubuntu-runtime.yml) tests both architectures before publishing from `master`, then pulls and starts the public images with a stand-in executable.
 
+[MIT license](LICENSE) · Factorio belongs to Wube Software.
+
 ## Container security
+
+[Report a vulnerability privately](https://github.com/fratzi/factorio-docker/security/advisories/new). Keep security details, tokens and passwords out of public issues.
+
+### Repository checks
+
+- **Dependabot** uses GitHub’s dependency graph to flag known vulnerabilities. Malware alerts are enabled for supported ecosystems. Dependabot checks for new versions of Docker base images and GitHub Actions daily and opens pull requests for eligible security fixes.
+- **CodeQL** analyzes the C code in the RCON client and GitHub Actions workflows. **Copilot Autofix** can suggest fixes for supported alerts.
+- **Push protection** can block pushes that contain recognized secrets.
+
+### Container images
 
 [Trivy](https://github.com/fratzi/factorio-docker/actions/workflows/trivy.yml) checks both AMD64 and ARM64 images before publication. Every four hours, GitHub Actions also scans `latest`, `rootless` and `1.0.0` directly from GHCR.
 
 The log lists all findings. Every **HIGH** finding triggers a warning, as does a **CRITICAL** finding without a known fix. A **CRITICAL** finding with a fix or an incomplete scan fails the check. At build time, this blocks publication.
 
 The scheduled scan only reports results. It does not restart servers, install updates or inspect the separately mounted Factorio files.
-
-[MIT license](LICENSE) · Factorio belongs to Wube Software.
