@@ -1,0 +1,48 @@
+name: "Support request"
+description: "Get help with installation, configuration, updates or connectivity."
+title: "[Support] "
+labels: ["question"]
+body:
+  - type: markdown
+    attributes:
+      value: "Check the [setup guide](https://github.com/fratzi/factorio-docker#quick-start) and [parameter reference](https://github.com/fratzi/factorio-docker/blob/master/docs/parameters.md) first. This form is public. Remove passwords, tokens, private addresses and RCON credentials from all examples and logs. Report suspected security vulnerabilities privately."
+  - type: textarea
+    id: question
+    attributes:
+      label: "What do you need help with?"
+      description: "Describe your goal, where you got stuck and what you have already tried."
+    validations:
+      required: true
+  - type: input
+    id: image
+    attributes:
+      label: "Container image and tag"
+      placeholder: "ghcr.io/fratzi/factorio-docker:latest, :1.0.0, :rootless or a local build"
+      description: "Include the image digest or commit if available."
+  - type: input
+    id: factorio
+    attributes:
+      label: "Factorio Headless version and channel"
+      placeholder: "2.1.28 Stable, Experimental, or installation failed"
+  - type: dropdown
+    id: architecture
+    attributes:
+      label: "CPU architecture"
+      options: ["AMD64 (x86_64)","ARM64 (aarch64)","Other or unknown"]
+  - type: input
+    id: host
+    attributes:
+      label: "Docker host and deployment method"
+      placeholder: "Ubuntu 26.04, Docker Engine 29, Docker Compose via Dockhand"
+  - type: textarea
+    id: compose
+    attributes:
+      label: "Relevant Compose configuration or Docker command"
+      description: "Share only the relevant settings. Replace secrets with REDACTED."
+      render: "yaml"
+  - type: textarea
+    id: logs
+    attributes:
+      label: "Relevant logs or error output"
+      description: "Paste the first error and a few surrounding lines. For Compose, try `docker compose logs --tail=80 factorio`. Remove private information first."
+      render: "text"

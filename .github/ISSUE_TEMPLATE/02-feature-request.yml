@@ -1,0 +1,27 @@
+name: "Feature request"
+description: "Suggest an improvement to this Docker project."
+title: "[Feature] "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: "Please check [existing requests](https://github.com/fratzi/factorio-docker/issues?q=is%3Aissue+label%3Aenhancement) first. This form is for the container, installer and documentation."
+  - type: textarea
+    id: use-case
+    attributes:
+      label: "What are you trying to do?"
+      description: "Describe the problem and who would benefit from solving it."
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: "What change would help?"
+      placeholder: "Describe the behavior you want or show a short example."
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: "Alternatives or workarounds"
+      description: "If you have a workaround, what could be improved?"
