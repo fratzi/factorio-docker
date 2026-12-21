@@ -2,7 +2,7 @@
 
 **English** · [Deutsch](docs/README.de.md) · [Français](docs/README.fr.md) · [Español](docs/README.es.md) · [Nederlands](docs/README.nl.md)
 
-[Quick start](#quick-start) · [Dockhand](#dockhand) · [Configuration](#configuration) · [Updates](#updates) · [Advanced](#advanced) · [Upstream comparison](#upstream-comparison)
+[Quick start](#quick-start) · [Dockhand, Portainer and Dockge](#dockhand-portainer-and-dockge) · [Configuration](#configuration) · [Updates](#updates) · [Upstream comparison](#upstream-comparison)
 
 Run Factorio on **AMD64 or ARM64** with a public [GHCR image](https://github.com/fratzi/factorio-docker/pkgs/container/factorio-docker). No registry login or local build is required. The game files stay on your host in `/opt/factorio/headless`.
 
@@ -10,7 +10,7 @@ Run Factorio on **AMD64 or ARM64** with a public [GHCR image](https://github.com
 
 ## Quick start
 
-Use this guide for a **new server**. If you already have a world, start with [Dockhand and existing servers](#dockhand). Requires Linux, Docker Compose, Git, Bash, GNU coreutils, wget, tar and xz.
+Use this guide for a **new server**. If you already have a world, start with [existing servers and Compose stacks](#dockhand-portainer-and-dockge). Requires Linux, Docker Compose, Git, Bash, GNU coreutils, wget, tar and xz.
 
 ### 1. Install Factorio Headless
 
@@ -20,7 +20,27 @@ cd factorio-docker
 sudo bash install-headless.sh /opt/factorio
 ```
 
-The [installer](install-headless.sh) downloads the latest stable version for your CPU and verifies [Wube’s SHA-256 checksum](https://www.factorio.com/download/sha256sums/).
+Choose **1. Stable** (Enter) or **2. Experimental**. The [installer](install-headless.sh) shows the download links for your CPU and verifies [Wube’s SHA-256 checksum](https://www.factorio.com/download/sha256sums/). Both channels can point to the same release.
+
+> **Experimental** — Stop the server and back up your saves before switching. Each player must use the [same Factorio version](https://www.factorio.com/download/experimental) and compatible mods. A save written by a newer build may no longer load on Stable.
+
+<details>
+<summary>Manual downloads and unattended installs</summary>
+
+To skip the prompt, append `stable` or `experimental` to the installer command. Without a terminal, the default is `stable`. Choose the channel again on each update.
+
+```bash
+sudo bash install-headless.sh /opt/factorio experimental
+```
+
+To install manually, skip the script in step 1. Download the archive below, check its [SHA-256 checksum](https://www.factorio.com/download/sha256sums/) and extract it into an empty `/opt/factorio/headless/`. Put `bin/` and `data/` directly inside, without an extra `factorio/` directory. Continue at step 2 for a new server.
+
+| CPU | Stable | Experimental |
+|---|---|---|
+| AMD64 | [Stable](https://factorio.com/get-download/stable/headless/linux64) | [Experimental](https://factorio.com/get-download/experimental/headless/linux64) |
+| ARM64 | [Stable](https://factorio.com/get-download/stable/headless/linux-arm64) | [Experimental](https://factorio.com/get-download/experimental/headless/linux-arm64) |
+
+</details>
 
 ### 2. Edit the server settings
 
@@ -43,15 +63,9 @@ docker compose logs -f factorio
 
 Allow **UDP 34197** through the firewall. Connect to `your-server:34197` in Factorio. Press Ctrl+C to exit the logs and run `docker compose exec factorio rcon /players count` to check players.
 
-## Dockhand
+## Dockhand, Portainer and Dockge
 
-Stop the old server and back up `/opt/factorio`. Keep the existing volume, UDP port and network. In `/opt/factorio`, check that `headless/bin/` and `headless/data/` exist. If the game is missing, run step 1 on the host.
-
-In your existing stack, change the `image` line. Remove `build` and `pull_policy: never` if present, then pull the image and redeploy. Never run two servers on the same data.
-
-```yaml
-image: ghcr.io/fratzi/factorio-docker:latest
-```
+For a new stack, complete steps 1 and 2 on the Docker host. Instead of step 3, paste the Compose example below into [Dockhand](https://dockhand.pro/manual/), [Portainer](https://docs.portainer.io/user/docker/stacks/add) or [Dockge](https://github.com/louislam/dockge) and deploy the stack.
 
 <details>
 <summary>Full Compose example for a new stack</summary>
@@ -77,6 +91,14 @@ services:
 
 </details>
 
+**Existing server** — Stop the old server and back up `/opt/factorio`. Keep the existing volume, UDP port and network. In `/opt/factorio`, check that `headless/bin/` and `headless/data/` exist. If the game is missing, run step 1 on the host.
+
+Change the `image` line in your stack. Remove `build` and `pull_policy: never` if present, then pull the image and redeploy. Never run two servers on the same data.
+
+```yaml
+image: ghcr.io/fratzi/factorio-docker:latest
+```
+
 ## Configuration
 
 [Image tags](https://github.com/fratzi/factorio-docker/pkgs/container/factorio-docker) select the container version independently of the Factorio version.
@@ -101,29 +123,20 @@ By default, the server loads the newest save or creates a world if `saves/` is e
 
 ## Updates
 
-**Container** — Run `docker compose pull && docker compose up -d` to apply a new image. A new release on GHCR leaves running servers untouched.
+**Factorio** — Stop the server, back up your saves and rerun the installer from the repository directory. Select the same channel to stay on it. Start the server only after the installation succeeds.
 
-**Ubuntu** — The regular image installs available security updates at startup. There are no scheduled restarts. If the Ubuntu security index is unreachable, startup continues with a warning.
-
-**Factorio** — Back up your world, then update Factorio from the repository directory.
+If a stack manager controls your server, stop and start it there. Run only the installer on the host.
 
 ```bash
 docker compose stop factorio
-sudo bash install-headless.sh /opt/factorio
-docker compose start factorio
+sudo bash install-headless.sh /opt/factorio && docker compose start factorio
 ```
 
-Previous releases stay in `/opt/factorio/headless.previous.*`.
+The installer keeps the previous game files in `/opt/factorio/headless.previous.*`. Back up `saves/` separately.
 
-## Advanced
+**Container** — Run `docker compose pull && docker compose up -d` to apply a new image. A new release on GHCR leaves running servers untouched.
 
-**Choose a game version.** For a new installation, run only the first two commands in step 1 and skip the installer. With the server stopped, extract the [Headless archive](https://factorio.com/download) for your CPU into an empty `/opt/factorio/headless/`. Place `bin/` and `data/` directly inside it, without an extra `factorio/` directory. Continue at step 2 for a new server.
-
-**Build locally.** From the repository root, build the image below. In Compose, set `image: localhost/factorio:ubuntu` and `pull_policy: never`, then run `docker compose up -d`.
-
-```bash
-docker build --pull -t localhost/factorio:ubuntu ./docker
-```
+**Ubuntu** — The regular image installs available security updates at startup. There are no scheduled restarts. If the Ubuntu security index is unreachable, startup continues with a warning.
 
 ## Upstream comparison
 

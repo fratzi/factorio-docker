@@ -2,7 +2,7 @@
 
 [English](../README.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · **Español** · [Nederlands](README.nl.md)
 
-[Inicio rápido](#inicio-rápido) · [Dockhand](#dockhand) · [Configuración](#configuración) · [Actualizaciones](#actualizaciones) · [Opciones avanzadas](#opciones-avanzadas) · [Comparación con el proyecto original](#comparación-con-el-proyecto-original)
+[Inicio rápido](#inicio-rápido) · [Dockhand, Portainer y Dockge](#dockhand-portainer-y-dockge) · [Configuración](#configuración) · [Actualizaciones](#actualizaciones) · [Comparación con el proyecto original](#comparación-con-el-proyecto-original)
 
 Ejecuta Factorio en **AMD64 o ARM64** con la [imagen pública de GHCR](https://github.com/fratzi/factorio-docker/pkgs/container/factorio-docker). No necesitas iniciar sesión ni crear la imagen localmente. Los archivos del juego se guardan en `/opt/factorio/headless` en el host.
 
@@ -10,7 +10,7 @@ Ejecuta Factorio en **AMD64 o ARM64** con la [imagen pública de GHCR](https://g
 
 ## Inicio rápido
 
-Para un **servidor nuevo**. Si ya tienes un mundo, consulta primero [Dockhand y servidores existentes](#dockhand). Necesitas Linux, Docker Compose, Git, Bash, GNU coreutils, wget, tar y xz.
+Para un **servidor nuevo**. Si ya tienes un mundo, consulta primero [servidores existentes y stacks de Compose](#dockhand-portainer-y-dockge). Necesitas Linux, Docker Compose, Git, Bash, GNU coreutils, wget, tar y xz.
 
 ### 1. Instalar Factorio Headless
 
@@ -20,7 +20,27 @@ cd factorio-docker
 sudo bash install-headless.sh /opt/factorio
 ```
 
-El [instalador](../install-headless.sh) descarga la última versión estable para tu procesador y verifica [la suma SHA-256 publicada por Wube](https://www.factorio.com/download/sha256sums/).
+Elige **1. Stable** (Intro) o **2. Experimental**. El [instalador](../install-headless.sh) muestra los enlaces de descarga para tu procesador y verifica [la suma SHA-256 publicada por Wube](https://www.factorio.com/download/sha256sums/). Ambos canales pueden ofrecer la misma versión.
+
+> **Experimental** — Antes de cambiar de canal, detén el servidor y haz una copia de seguridad de las partidas. Cada jugador debe usar la [misma versión de Factorio](https://www.factorio.com/download/experimental) y mods compatibles. Es posible que Stable no pueda abrir partidas guardadas con una versión más reciente.
+
+<details>
+<summary>Descarga manual e instalación sin interacción</summary>
+
+Para omitir la pregunta, añade `stable` o `experimental` al final del comando. Sin terminal se utiliza `stable` por defecto. Vuelve a elegir el canal en cada actualización.
+
+```bash
+sudo bash install-headless.sh /opt/factorio experimental
+```
+
+Para instalar el juego manualmente, omite el script del paso 1. Descarga el archivo correspondiente, verifica [la suma SHA-256](https://www.factorio.com/download/sha256sums/) y extráelo en una carpeta `/opt/factorio/headless/` vacía. Coloca `bin/` y `data/` directamente dentro, sin una subcarpeta `factorio/`. Para un servidor nuevo, continúa con el paso 2.
+
+| Procesador | Stable | Experimental |
+|---|---|---|
+| AMD64 | [Stable](https://factorio.com/get-download/stable/headless/linux64) | [Experimental](https://factorio.com/get-download/experimental/headless/linux64) |
+| ARM64 | [Stable](https://factorio.com/get-download/stable/headless/linux-arm64) | [Experimental](https://factorio.com/get-download/experimental/headless/linux-arm64) |
+
+</details>
 
 ### 2. Configurar el servidor
 
@@ -43,15 +63,9 @@ docker compose logs -f factorio
 
 Abre el **puerto UDP 34197** en el cortafuegos. En Factorio, conéctate a `your-server:34197`. Pulsa Ctrl+C para salir de los registros y ejecuta `docker compose exec factorio rcon /players count` para ver el número de jugadores.
 
-## Dockhand
+## Dockhand, Portainer y Dockge
 
-Detén el servidor anterior y haz una copia de seguridad de `/opt/factorio`. Conserva el volumen, el puerto UDP y la red. En `/opt/factorio`, comprueba que existan `headless/bin/` y `headless/data/`. Si falta el juego, sigue el paso 1 en el host.
-
-En el stack existente, modifica la línea `image`. Elimina `build` y `pull_policy: never` si aparecen, descarga la imagen y vuelve a desplegar el stack. Nunca ejecutes dos servidores con los mismos datos a la vez.
-
-```yaml
-image: ghcr.io/fratzi/factorio-docker:latest
-```
+Para un stack nuevo, completa los pasos 1 y 2 en el host de Docker. En lugar del paso 3, pega el ejemplo de Compose de abajo en [Dockhand](https://dockhand.pro/manual/), [Portainer](https://docs.portainer.io/user/docker/stacks/add) o [Dockge](https://github.com/louislam/dockge) y despliega el stack.
 
 <details>
 <summary>Ejemplo completo de Compose para un stack nuevo</summary>
@@ -77,6 +91,14 @@ services:
 
 </details>
 
+**Servidor existente** — Detén el servidor anterior y haz una copia de seguridad de `/opt/factorio`. Conserva el volumen, el puerto UDP y la red. En `/opt/factorio`, comprueba que existan `headless/bin/` y `headless/data/`. Si falta el juego, sigue el paso 1 en el host.
+
+En el stack existente, modifica la línea `image`. Elimina `build` y `pull_policy: never` si aparecen, descarga la imagen y vuelve a desplegar el stack. Nunca ejecutes dos servidores con los mismos datos a la vez.
+
+```yaml
+image: ghcr.io/fratzi/factorio-docker:latest
+```
+
 ## Configuración
 
 La [etiqueta de la imagen](https://github.com/fratzi/factorio-docker/pkgs/container/factorio-docker) define la versión del contenedor independientemente de la versión de Factorio.
@@ -101,29 +123,20 @@ Por defecto, el servidor carga la partida más reciente o crea un mundo si `save
 
 ## Actualizaciones
 
-**Contenedor** — Ejecuta `docker compose pull && docker compose up -d` para aplicar una nueva imagen. Publicar una imagen en GHCR no interrumpe los servidores en ejecución.
+**Factorio** — Detén el servidor, haz una copia de seguridad de las partidas y vuelve a ejecutar el instalador desde el directorio del proyecto. Selecciona el mismo canal para conservarlo. Inicia el servidor solo si la instalación se ha completado correctamente.
 
-**Ubuntu** — La imagen estándar instala los parches de seguridad disponibles al arrancar. No hay reinicios programados. Si el índice de actualizaciones de seguridad de Ubuntu no está disponible, el servidor muestra una advertencia y continúa el inicio.
-
-**Factorio** — Haz una copia de seguridad de tu mundo y ejecuta estos comandos desde el directorio del proyecto para actualizar Factorio.
+Si usas un gestor de stacks, detén e inicia el servidor desde su interfaz. En el host, ejecuta solo el instalador.
 
 ```bash
 docker compose stop factorio
-sudo bash install-headless.sh /opt/factorio
-docker compose start factorio
+sudo bash install-headless.sh /opt/factorio && docker compose start factorio
 ```
 
-Las versiones anteriores se conservan en `/opt/factorio/headless.previous.*`.
+El instalador conserva los archivos anteriores del juego en `/opt/factorio/headless.previous.*`. Haz una copia de seguridad de `saves/` por separado.
 
-## Opciones avanzadas
+**Contenedor** — Ejecuta `docker compose pull && docker compose up -d` para aplicar una nueva imagen. Publicar una imagen en GHCR no interrumpe los servidores en ejecución.
 
-**Elegir la versión del juego.** Para una instalación nueva, ejecuta solo los dos primeros comandos del paso 1 y omite el instalador. Detén el servidor y extrae el [archivo Headless](https://factorio.com/download) para tu procesador en una carpeta `/opt/factorio/headless/` vacía. Coloca `bin/` y `data/` directamente dentro, sin una subcarpeta `factorio/`. Para un servidor nuevo, continúa con el paso 2.
-
-**Crear la imagen localmente.** Ejecuta el siguiente comando desde la raíz del repositorio. En Compose, usa `image: localhost/factorio:ubuntu` y `pull_policy: never`. Después, ejecuta `docker compose up -d`.
-
-```bash
-docker build --pull -t localhost/factorio:ubuntu ./docker
-```
+**Ubuntu** — La imagen estándar instala los parches de seguridad disponibles al arrancar. No hay reinicios programados. Si el índice de actualizaciones de seguridad de Ubuntu no está disponible, el servidor muestra una advertencia y continúa el inicio.
 
 ## Comparación con el proyecto original
 

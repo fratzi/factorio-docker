@@ -7,13 +7,37 @@ case "$(uname -m)" in
   aarch64|arm64) platform=linux-arm64; suffix=linux-arm64; bin=arm64 ;;
   *) echo "Use a native amd64 or arm64 host." >&2; exit 1 ;;
 esac
+
+if (( $# > 2 )); then
+  echo "Usage: $0 [directory] [stable|experimental]" >&2
+  exit 2
+fi
+stable="https://factorio.com/get-download/stable/headless/$platform"
+experimental="https://factorio.com/get-download/experimental/headless/$platform"
+choice=${2-stable}
+if (( $# < 2 )) && [[ -t 0 ]]; then
+  printf 'Which Factorio Headless version do you want to install?\n' >&2
+  printf '  1. Stable (%s)\n  2. Experimental (%s)\n' "$stable" "$experimental" >&2
+  read -r -p 'Choose 1 or 2 [1]: ' choice || exit 1
+  choice=${choice:-stable}
+fi
+case "${choice,,}" in
+  1|stable) url=$stable ;;
+  2|experimental)
+    url=$experimental
+    echo "Back up your saves before starting Experimental. Clients need the same version." >&2
+    ;;
+  *) echo "Choose stable or experimental." >&2; exit 2 ;;
+esac
+printf 'Downloading Factorio Headless (%s)\n' "$url"
+
 mkdir -p -- "$root"
 root=$(cd -- "$root" && pwd -P)
 [[ $root != / ]] || exit 1
 stage=$(mktemp -d "$root/.headless.XXXXXXXX")
 trap 'rm -rf -- "$stage"' EXIT
 
-wget --https-only -O "$stage/game.tar.xz" "https://factorio.com/get-download/stable/headless/$platform"
+wget --https-only -O "$stage/game.tar.xz" "$url"
 wget --https-only -qO "$stage/checksums" https://www.factorio.com/download/sha256sums/
 digest=$(sha256sum "$stage/game.tar.xz" | cut -d' ' -f1)
 release=$(awk -v sha="$digest" -v platform="$suffix" '

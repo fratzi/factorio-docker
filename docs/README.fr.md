@@ -2,7 +2,7 @@
 
 [English](../README.md) · [Deutsch](README.de.md) · **Français** · [Español](README.es.md) · [Nederlands](README.nl.md)
 
-[Démarrage rapide](#démarrage-rapide) · [Dockhand](#dockhand) · [Configuration](#configuration) · [Mises à jour](#mises-à-jour) · [Options avancées](#options-avancées) · [Comparaison avec le projet original](#comparaison-avec-le-projet-original)
+[Démarrage rapide](#démarrage-rapide) · [Dockhand, Portainer et Dockge](#dockhand-portainer-et-dockge) · [Configuration](#configuration) · [Mises à jour](#mises-à-jour) · [Comparaison avec le projet original](#comparaison-avec-le-projet-original)
 
 Lancez Factorio sur **AMD64 ou ARM64** avec l’[image publique de GHCR](https://github.com/fratzi/factorio-docker/pkgs/container/factorio-docker), sans connexion au registre ni compilation locale. Les fichiers du jeu restent sur votre hôte dans `/opt/factorio/headless`.
 
@@ -10,7 +10,7 @@ Lancez Factorio sur **AMD64 ou ARM64** avec l’[image publique de GHCR](https:/
 
 ## Démarrage rapide
 
-Pour un **nouveau serveur**. Si vous avez déjà un monde, consultez d’abord [Dockhand et serveurs existants](#dockhand). Il vous faut Linux, Docker Compose, Git, Bash, GNU coreutils, wget, tar et xz.
+Pour un **nouveau serveur**. Si vous avez déjà un monde, consultez d’abord [serveurs existants et stacks Compose](#dockhand-portainer-et-dockge). Il vous faut Linux, Docker Compose, Git, Bash, GNU coreutils, wget, tar et xz.
 
 ### 1. Installer Factorio Headless
 
@@ -20,7 +20,27 @@ cd factorio-docker
 sudo bash install-headless.sh /opt/factorio
 ```
 
-Le [script d’installation](../install-headless.sh) télécharge la dernière version stable pour votre processeur et vérifie [la somme de contrôle SHA-256 publiée par Wube](https://www.factorio.com/download/sha256sums/).
+Choisissez **1. Stable** (Entrée) ou **2. Experimental**. Le [script d’installation](../install-headless.sh) affiche les liens adaptés à votre processeur et vérifie [la somme de contrôle SHA-256 publiée par Wube](https://www.factorio.com/download/sha256sums/). Les deux canaux peuvent proposer la même version.
+
+> **Experimental** — Avant de changer de canal, arrêtez le serveur et copiez vos sauvegardes en lieu sûr. Chaque joueur doit utiliser la [même version de Factorio](https://www.factorio.com/download/experimental) et des mods compatibles. Une sauvegarde créée avec une version plus récente peut devenir illisible sur Stable.
+
+<details>
+<summary>Téléchargement manuel et installation sans interaction</summary>
+
+Pour ignorer la question, ajoutez `stable` ou `experimental` à la commande. Sans terminal, le script utilise `stable` par défaut. Choisissez à nouveau le canal à chaque mise à jour.
+
+```bash
+sudo bash install-headless.sh /opt/factorio experimental
+```
+
+Pour une installation manuelle, ignorez le script de l’étape 1. Téléchargez l’archive adaptée, vérifiez [sa somme SHA-256](https://www.factorio.com/download/sha256sums/) et extrayez-la dans un dossier `/opt/factorio/headless/` vide. Placez `bin/` et `data/` directement dans ce dossier, sans sous-dossier `factorio/`. Pour un nouveau serveur, passez à l’étape 2.
+
+| Processeur | Stable | Experimental |
+|---|---|---|
+| AMD64 | [Stable](https://factorio.com/get-download/stable/headless/linux64) | [Experimental](https://factorio.com/get-download/experimental/headless/linux64) |
+| ARM64 | [Stable](https://factorio.com/get-download/stable/headless/linux-arm64) | [Experimental](https://factorio.com/get-download/experimental/headless/linux-arm64) |
+
+</details>
 
 ### 2. Configurer le serveur
 
@@ -43,15 +63,9 @@ docker compose logs -f factorio
 
 Ouvrez le **port UDP 34197** dans le pare-feu. Dans Factorio, connectez-vous à `your-server:34197`. Appuyez sur Ctrl+C pour quitter les journaux, puis lancez `docker compose exec factorio rcon /players count` pour connaître le nombre de joueurs.
 
-## Dockhand
+## Dockhand, Portainer et Dockge
 
-Arrêtez l’ancien serveur et sauvegardez `/opt/factorio`. Conservez le volume, le port UDP et le réseau. Dans `/opt/factorio`, vérifiez la présence de `headless/bin/` et `headless/data/`. Si le jeu manque, suivez l’étape 1 sur l’hôte.
-
-Dans votre stack, modifiez la ligne `image`. Supprimez les éventuelles entrées `build` et `pull_policy: never`, puis téléchargez l’image et redéployez la stack. Ne lancez jamais deux serveurs sur les mêmes données.
-
-```yaml
-image: ghcr.io/fratzi/factorio-docker:latest
-```
+Pour une nouvelle stack, suivez les étapes 1 et 2 sur l’hôte Docker. À la place de l’étape 3, collez l’exemple Compose ci-dessous dans [Dockhand](https://dockhand.pro/manual/), [Portainer](https://docs.portainer.io/user/docker/stacks/add) ou [Dockge](https://github.com/louislam/dockge) et déployez la stack.
 
 <details>
 <summary>Exemple Compose complet pour une nouvelle stack</summary>
@@ -77,6 +91,14 @@ services:
 
 </details>
 
+**Serveur existant** — Arrêtez l’ancien serveur et sauvegardez `/opt/factorio`. Conservez le volume, le port UDP et le réseau. Dans `/opt/factorio`, vérifiez la présence de `headless/bin/` et `headless/data/`. Si le jeu manque, suivez l’étape 1 sur l’hôte.
+
+Dans votre stack, modifiez la ligne `image`. Supprimez les éventuelles entrées `build` et `pull_policy: never`, puis téléchargez l’image et redéployez la stack. Ne lancez jamais deux serveurs sur les mêmes données.
+
+```yaml
+image: ghcr.io/fratzi/factorio-docker:latest
+```
+
 ## Configuration
 
 Le [tag de l’image](https://github.com/fratzi/factorio-docker/pkgs/container/factorio-docker) détermine la version du conteneur indépendamment de celle de Factorio.
@@ -101,29 +123,20 @@ Par défaut, le serveur charge la sauvegarde la plus récente ou crée un monde 
 
 ## Mises à jour
 
-**Conteneur** — Exécutez `docker compose pull && docker compose up -d` pour appliquer une nouvelle image. La publication sur GHCR n’interrompt pas les serveurs en cours d’exécution.
+**Factorio** — Arrêtez le serveur, copiez vos sauvegardes en lieu sûr et relancez le script depuis le dépôt. Sélectionnez le même canal pour le conserver. Redémarrez le serveur une fois l’installation réussie.
 
-**Ubuntu** — L’image standard installe les correctifs de sécurité disponibles au démarrage. Aucun redémarrage automatique n’est programmé. Si l’index des mises à jour de sécurité Ubuntu est inaccessible, le serveur démarre avec un avertissement.
-
-**Factorio** — Sauvegardez votre monde, puis exécutez ces commandes dans le répertoire du projet pour mettre Factorio à jour.
+Si vous utilisez une interface de gestion, arrêtez et démarrez le serveur depuis cette interface. Sur l’hôte, exécutez uniquement le script d’installation.
 
 ```bash
 docker compose stop factorio
-sudo bash install-headless.sh /opt/factorio
-docker compose start factorio
+sudo bash install-headless.sh /opt/factorio && docker compose start factorio
 ```
 
-Les anciennes versions restent dans `/opt/factorio/headless.previous.*`.
+Le script conserve les anciens fichiers du jeu dans `/opt/factorio/headless.previous.*`. Sauvegardez `saves/` séparément.
 
-## Options avancées
+**Conteneur** — Exécutez `docker compose pull && docker compose up -d` pour appliquer une nouvelle image. La publication sur GHCR n’interrompt pas les serveurs en cours d’exécution.
 
-**Choisir la version du jeu.** Pour une nouvelle installation, exécutez uniquement les deux premières commandes de l’étape 1 et ignorez le script d’installation. Arrêtez le serveur et extrayez l’[archive Headless](https://factorio.com/download) de votre architecture dans un dossier `/opt/factorio/headless/` vide. Placez `bin/` et `data/` directement dans ce dossier, sans sous-dossier `factorio/`. Pour un nouveau serveur, passez à l’étape 2.
-
-**Construire l’image localement.** Lancez la commande suivante à la racine du dépôt. Dans Compose, utilisez `image: localhost/factorio:ubuntu` et `pull_policy: never`, puis exécutez `docker compose up -d`.
-
-```bash
-docker build --pull -t localhost/factorio:ubuntu ./docker
-```
+**Ubuntu** — L’image standard installe les correctifs de sécurité disponibles au démarrage. Aucun redémarrage automatique n’est programmé. Si l’index des mises à jour de sécurité Ubuntu est inaccessible, le serveur démarre avec un avertissement.
 
 ## Comparaison avec le projet original
 

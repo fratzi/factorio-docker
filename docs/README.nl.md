@@ -2,7 +2,7 @@
 
 [English](../README.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Español](README.es.md) · **Nederlands**
 
-[Snel aan de slag](#snel-aan-de-slag) · [Dockhand](#dockhand) · [Configuratie](#configuratie) · [Updates](#updates) · [Geavanceerde opties](#geavanceerde-opties) · [Vergelijking met het origineel](#vergelijking-met-het-origineel)
+[Snel aan de slag](#snel-aan-de-slag) · [Dockhand, Portainer en Dockge](#dockhand-portainer-en-dockge) · [Configuratie](#configuratie) · [Updates](#updates) · [Vergelijking met het origineel](#vergelijking-met-het-origineel)
 
 Draai Factorio op **AMD64 of ARM64** met de [openbare image op GHCR](https://github.com/fratzi/factorio-docker/pkgs/container/factorio-docker). Je hoeft niet in te loggen of zelf een image te bouwen. De spelbestanden blijven op je host in `/opt/factorio/headless`.
 
@@ -10,7 +10,7 @@ Draai Factorio op **AMD64 of ARM64** met de [openbare image op GHCR](https://git
 
 ## Snel aan de slag
 
-Voor een **nieuwe server**. Heb je al een wereld? Lees dan eerst [Dockhand en bestaande servers](#dockhand). Je hebt Linux, Docker Compose, Git, Bash, GNU coreutils, wget, tar en xz nodig.
+Voor een **nieuwe server**. Heb je al een wereld? Lees dan eerst [bestaande servers en Compose-stacks](#dockhand-portainer-en-dockge). Je hebt Linux, Docker Compose, Git, Bash, GNU coreutils, wget, tar en xz nodig.
 
 ### 1. Factorio Headless installeren
 
@@ -20,7 +20,27 @@ cd factorio-docker
 sudo bash install-headless.sh /opt/factorio
 ```
 
-Het [installatiescript](../install-headless.sh) downloadt de nieuwste stabiele versie voor je processor en controleert de [SHA-256-controlesom van Wube](https://www.factorio.com/download/sha256sums/).
+Kies **1. Stable** (Enter) of **2. Experimental**. Het [installatiescript](../install-headless.sh) toont de downloadlinks voor je processor en controleert de [SHA-256-controlesom van Wube](https://www.factorio.com/download/sha256sums/). Beide kanalen kunnen dezelfde versie aanbieden.
+
+> **Experimental** — Stop de server en maak een back-up van je opgeslagen spellen voordat je wisselt. Alle spelers moeten [dezelfde Factorio-versie](https://www.factorio.com/download/experimental) en compatibele mods gebruiken. Stable kan een spel uit een nieuwere versie mogelijk niet meer laden.
+
+<details>
+<summary>Handmatig downloaden en installeren zonder invoer</summary>
+
+Voeg `stable` of `experimental` aan de opdracht toe om de vraag over te slaan. Zonder terminal kiest het script standaard `stable`. Kies het kanaal opnieuw bij elke update.
+
+```bash
+sudo bash install-headless.sh /opt/factorio experimental
+```
+
+Sla voor een handmatige installatie het script in stap 1 over. Download het juiste archief, controleer de [SHA-256-controlesom](https://www.factorio.com/download/sha256sums/) en pak het uit in een lege map `/opt/factorio/headless/`. Plaats `bin/` en `data/` direct in die map, zonder extra submap `factorio/`. Ga bij een nieuwe server verder met stap 2.
+
+| Processor | Stable | Experimental |
+|---|---|---|
+| AMD64 | [Stable](https://factorio.com/get-download/stable/headless/linux64) | [Experimental](https://factorio.com/get-download/experimental/headless/linux64) |
+| ARM64 | [Stable](https://factorio.com/get-download/stable/headless/linux-arm64) | [Experimental](https://factorio.com/get-download/experimental/headless/linux-arm64) |
+
+</details>
 
 ### 2. De server instellen
 
@@ -43,15 +63,9 @@ docker compose logs -f factorio
 
 Open **UDP-poort 34197** in de firewall. Maak in Factorio verbinding met `your-server:34197`. Druk op Ctrl+C om de logweergave te sluiten. Met `docker compose exec factorio rcon /players count` zie je hoeveel spelers er online zijn.
 
-## Dockhand
+## Dockhand, Portainer en Dockge
 
-Stop de oude server en maak een back-up van `/opt/factorio`. Behoud het volume, de UDP-poort en het netwerk. Controleer in `/opt/factorio` of `headless/bin/` en `headless/data/` bestaan. Ontbreekt het spel? Voer dan stap 1 uit op de host.
-
-Pas de regel `image` in je bestaande stack aan. Verwijder `build` en `pull_policy: never` als ze aanwezig zijn. Download de image en implementeer de stack opnieuw. Laat nooit twee servers tegelijk dezelfde gegevens gebruiken.
-
-```yaml
-image: ghcr.io/fratzi/factorio-docker:latest
-```
+Voer voor een nieuwe stack stap 1 en 2 uit op de Docker-host. Plak in plaats van stap 3 het onderstaande Compose-voorbeeld in [Dockhand](https://dockhand.pro/manual/), [Portainer](https://docs.portainer.io/user/docker/stacks/add) of [Dockge](https://github.com/louislam/dockge) en implementeer de stack.
 
 <details>
 <summary>Volledig Compose-voorbeeld voor een nieuwe stack</summary>
@@ -77,6 +91,14 @@ services:
 
 </details>
 
+**Bestaande server** — Stop de oude server en maak een back-up van `/opt/factorio`. Behoud het volume, de UDP-poort en het netwerk. Controleer in `/opt/factorio` of `headless/bin/` en `headless/data/` bestaan. Ontbreekt het spel? Voer dan stap 1 uit op de host.
+
+Pas de regel `image` in je bestaande stack aan. Verwijder `build` en `pull_policy: never` als ze aanwezig zijn. Download de image en implementeer de stack opnieuw. Laat nooit twee servers tegelijk dezelfde gegevens gebruiken.
+
+```yaml
+image: ghcr.io/fratzi/factorio-docker:latest
+```
+
 ## Configuratie
 
 Met de [imagetag](https://github.com/fratzi/factorio-docker/pkgs/container/factorio-docker) kies je de containerversie onafhankelijk van de Factorio-versie.
@@ -101,29 +123,20 @@ Standaard laadt de server het laatst opgeslagen spel. Als `saves/` leeg is, maak
 
 ## Updates
 
-**Container** — Voer `docker compose pull && docker compose up -d` uit om een nieuwe image in gebruik te nemen. Een nieuwe publicatie op GHCR laat actieve servers ongemoeid.
+**Factorio** — Stop de server, maak een back-up van je opgeslagen spellen en voer het installatiescript opnieuw uit in de projectmap. Kies hetzelfde kanaal om het te behouden. Start de server pas als de installatie is gelukt.
 
-**Ubuntu** — De standaardimage installeert bij het opstarten de beschikbare beveiligingsupdates. Er zijn geen geplande herstarts. Als de index voor Ubuntu-beveiligingsupdates onbereikbaar is, start de server met een waarschuwing.
-
-**Factorio** — Maak een back-up van je wereld en voer deze opdrachten uit in de projectmap om Factorio bij te werken.
+Gebruik je een stackbeheerder? Stop en start de server dan via die interface. Voer op de host alleen het installatiescript uit.
 
 ```bash
 docker compose stop factorio
-sudo bash install-headless.sh /opt/factorio
-docker compose start factorio
+sudo bash install-headless.sh /opt/factorio && docker compose start factorio
 ```
 
-Eerdere versies blijven bewaard in `/opt/factorio/headless.previous.*`.
+Het script bewaart de vorige spelbestanden in `/opt/factorio/headless.previous.*`. Maak apart een back-up van `saves/`.
 
-## Geavanceerde opties
+**Container** — Voer `docker compose pull && docker compose up -d` uit om een nieuwe image in gebruik te nemen. Een nieuwe publicatie op GHCR laat actieve servers ongemoeid.
 
-**Zelf een spelversie kiezen.** Voer bij een nieuwe installatie alleen de eerste twee opdrachten van stap 1 uit en sla het installatiescript over. Stop de server en pak het [Headless-archief](https://factorio.com/download) voor je processor uit in een lege map `/opt/factorio/headless/`. Plaats `bin/` en `data/` direct in die map, zonder extra submap `factorio/`. Ga bij een nieuwe server verder met stap 2.
-
-**Lokaal bouwen.** Voer de volgende opdracht uit in de hoofdmap van het project. Stel in Compose `image: localhost/factorio:ubuntu` en `pull_policy: never` in en voer daarna `docker compose up -d` uit.
-
-```bash
-docker build --pull -t localhost/factorio:ubuntu ./docker
-```
+**Ubuntu** — De standaardimage installeert bij het opstarten de beschikbare beveiligingsupdates. Er zijn geen geplande herstarts. Als de index voor Ubuntu-beveiligingsupdates onbereikbaar is, start de server met een waarschuwing.
 
 ## Vergelijking met het origineel
 
