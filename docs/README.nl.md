@@ -2,11 +2,28 @@
 
 [English](../README.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Español](README.es.md) · **Nederlands**
 
-[Snel aan de slag](#snel-aan-de-slag) · [Dockhand, Portainer en Dockge](#dockhand-portainer-en-dockge) · [Configuratie](#configuratie) · [Updates](#updates) · [Vergelijking met het origineel](#vergelijking-met-het-origineel)
+Met deze lichte Docker-container op basis van Ubuntu LTS draai je een Factorio Headless-server op **AMD64 en ARM64**. De container installeert bij het opstarten automatisch beveiligingsupdates. Je bepaalt zelf wanneer je Factorio bijwerkt.
 
-Draai Factorio op **AMD64 of ARM64** met de [openbare image op GHCR](https://github.com/fratzi/factorio-docker/pkgs/container/factorio-docker). Je hoeft niet in te loggen of zelf een image te bouwen. De spelbestanden blijven op je host in `/opt/factorio/headless`.
+De [kant-en-klare Docker-image](https://github.com/fratzi/factorio-docker/pkgs/container/factorio-docker) is openbaar beschikbaar op GHCR. Je kunt de image downloaden zonder in te loggen of hem zelf te bouwen.
 
-[<img src="https://storage.ko-fi.com/cdn/cup-border.png" width="22" alt=""> Steun dit project op Ko-fi](https://ko-fi.com/fratzi)
+Standaard bewaart de server alle blijvende gegevens op je host in `/opt/factorio/`.
+
+| Map | Beschrijving |
+|---|---|
+| `headless/` | Uitvoerbare bestanden van Factorio Headless en spelbestanden |
+| `config/` | Serverinstellingen, toegangsrechten en RCON-wachtwoord |
+| `saves/` | Handmatig en automatisch opgeslagen spellen |
+| `mods/` | Geïnstalleerde mods en hun instellingen |
+| `scenarios/` | Eigen scenario’s |
+| `script-output/` | Bestanden die spelscripts aanmaken |
+
+Je kunt Factorio op elk moment bijwerken zonder de Docker-image opnieuw te bouwen. Je instellingen en opgeslagen spellen blijven behouden.
+
+<a href="https://ko-fi.com/fratzi">
+  <img src="https://storage.ko-fi.com/cdn/kofi2.png"
+       height="45"
+       alt="Trakteer me op een kop koffie">
+</a>
 
 ## Snel aan de slag
 

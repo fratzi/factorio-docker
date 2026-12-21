@@ -2,11 +2,28 @@
 
 [English](../README.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · **Español** · [Nederlands](README.nl.md)
 
-[Inicio rápido](#inicio-rápido) · [Dockhand, Portainer y Dockge](#dockhand-portainer-y-dockge) · [Configuración](#configuración) · [Actualizaciones](#actualizaciones) · [Comparación con el proyecto original](#comparación-con-el-proyecto-original)
+Este contenedor Docker ligero, basado en Ubuntu LTS, permite ejecutar un servidor Factorio Headless en **AMD64 y ARM64**. Instala automáticamente las actualizaciones de seguridad al arrancar. Tú decides cuándo actualizar Factorio.
 
-Ejecuta Factorio en **AMD64 o ARM64** con la [imagen pública de GHCR](https://github.com/fratzi/factorio-docker/pkgs/container/factorio-docker). No necesitas iniciar sesión ni crear la imagen localmente. Los archivos del juego se guardan en `/opt/factorio/headless` en el host.
+La [imagen Docker lista para usar](https://github.com/fratzi/factorio-docker/pkgs/container/factorio-docker) está disponible públicamente en GHCR. Puedes descargarla sin iniciar sesión ni crearla en tu equipo.
 
-[<img src="https://storage.ko-fi.com/cdn/cup-border.png" width="22" alt=""> Apoya este proyecto en Ko-fi](https://ko-fi.com/fratzi)
+Por defecto, todos los datos persistentes se guardan en `/opt/factorio/` en el host.
+
+| Directorio | Descripción |
+|---|---|
+| `headless/` | Ejecutables de Factorio Headless y archivos del juego |
+| `config/` | Configuración del servidor, permisos y contraseña de RCON |
+| `saves/` | Partidas guardadas de forma manual y automática |
+| `mods/` | Mods instalados y su configuración |
+| `scenarios/` | Escenarios personalizados |
+| `script-output/` | Archivos generados por los scripts del juego |
+
+Puedes actualizar Factorio cuando quieras sin volver a crear la imagen Docker. Se conservan la configuración y las partidas guardadas.
+
+<a href="https://ko-fi.com/fratzi">
+  <img src="https://storage.ko-fi.com/cdn/kofi2.png"
+       height="45"
+       alt="Invítame a un café">
+</a>
 
 ## Inicio rápido
 

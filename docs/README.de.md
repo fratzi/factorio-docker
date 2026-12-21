@@ -2,11 +2,28 @@
 
 [English](../README.md) · **Deutsch** · [Français](README.fr.md) · [Español](README.es.md) · [Nederlands](README.nl.md)
 
-[Schnellstart](#schnellstart) · [Dockhand, Portainer und Dockge](#dockhand-portainer-und-dockge) · [Konfiguration](#konfiguration) · [Updates](#updates) · [Vergleich mit dem Original](#vergleich-mit-dem-original)
+Mit diesem schlanken Docker-Container auf Basis von Ubuntu LTS betreibst du einen Factorio-Headless-Server auf **AMD64 und ARM64**. Beim Start installiert der Container automatisch Sicherheitsupdates. Wann du Factorio aktualisierst, entscheidest du selbst.
 
-Starte Factorio auf **AMD64 oder ARM64** mit dem öffentlichen [Image von GHCR](https://github.com/fratzi/factorio-docker/pkgs/container/factorio-docker). Du brauchst weder eine Anmeldung noch einen lokalen Build. Die Spieldateien bleiben auf deinem Host unter `/opt/factorio/headless`.
+Das [fertige Docker-Image](https://github.com/fratzi/factorio-docker/pkgs/container/factorio-docker) ist auf GHCR öffentlich verfügbar. Du kannst es ohne Anmeldung direkt herunterladen und musst es nicht selbst bauen.
 
-[<img src="https://storage.ko-fi.com/cdn/cup-border.png" width="22" alt=""> Dieses Projekt auf Ko-fi unterstützen](https://ko-fi.com/fratzi)
+Standardmäßig liegen alle dauerhaft gespeicherten Daten auf deinem Host unter `/opt/factorio/`.
+
+| Verzeichnis | Beschreibung |
+|---|---|
+| `headless/` | Ausführbare Dateien von Factorio Headless und Spieldaten |
+| `config/` | Servereinstellungen, Berechtigungen und RCON-Passwort |
+| `saves/` | Manuell und automatisch gespeicherte Spielstände |
+| `mods/` | Installierte Mods und ihre Einstellungen |
+| `scenarios/` | Eigene Szenarien |
+| `script-output/` | Von Spielskripten erzeugte Dateien |
+
+Du kannst Factorio jederzeit aktualisieren, ohne das Docker-Image neu zu bauen. Deine Einstellungen und Spielstände bleiben erhalten.
+
+<a href="https://ko-fi.com/fratzi">
+  <img src="https://storage.ko-fi.com/cdn/kofi2.png"
+       height="45"
+       alt="Spendier mir einen Kaffee">
+</a>
 
 ## Schnellstart
 

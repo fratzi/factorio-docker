@@ -2,11 +2,28 @@
 
 [English](../README.md) · [Deutsch](README.de.md) · **Français** · [Español](README.es.md) · [Nederlands](README.nl.md)
 
-[Démarrage rapide](#démarrage-rapide) · [Dockhand, Portainer et Dockge](#dockhand-portainer-et-dockge) · [Configuration](#configuration) · [Mises à jour](#mises-à-jour) · [Comparaison avec le projet original](#comparaison-avec-le-projet-original)
+Ce conteneur Docker léger, basé sur Ubuntu LTS, permet d’héberger un serveur Factorio Headless sur **AMD64 et ARM64**. Il installe automatiquement les correctifs de sécurité au démarrage. Vous choisissez quand mettre Factorio à jour.
 
-Lancez Factorio sur **AMD64 ou ARM64** avec l’[image publique de GHCR](https://github.com/fratzi/factorio-docker/pkgs/container/factorio-docker), sans connexion au registre ni compilation locale. Les fichiers du jeu restent sur votre hôte dans `/opt/factorio/headless`.
+L’[image Docker prête à l’emploi](https://github.com/fratzi/factorio-docker/pkgs/container/factorio-docker) est publique sur GHCR. Vous pouvez la télécharger sans vous connecter au registre ni la construire localement.
 
-[<img src="https://storage.ko-fi.com/cdn/cup-border.png" width="22" alt=""> Soutenir ce projet sur Ko-fi](https://ko-fi.com/fratzi)
+Par défaut, toutes les données persistantes sont stockées sur votre hôte dans `/opt/factorio/`.
+
+| Répertoire | Description |
+|---|---|
+| `headless/` | Exécutables de Factorio Headless et fichiers du jeu |
+| `config/` | Paramètres du serveur, autorisations et mot de passe RCON |
+| `saves/` | Sauvegardes manuelles et automatiques |
+| `mods/` | Mods installés et leurs paramètres |
+| `scenarios/` | Scénarios personnalisés |
+| `script-output/` | Fichiers générés par les scripts du jeu |
+
+Vous pouvez mettre Factorio à jour à tout moment sans reconstruire l’image Docker. Votre configuration et vos sauvegardes sont conservées.
+
+<a href="https://ko-fi.com/fratzi">
+  <img src="https://storage.ko-fi.com/cdn/kofi2.png"
+       height="45"
+       alt="Offrez-moi un café">
+</a>
 
 ## Démarrage rapide
 
