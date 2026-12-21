@@ -136,7 +136,9 @@ Diese Optionen findest du in der [docker-compose.yml](../docker-compose.yml) unt
 | `UPDATE_OS_ON_START` | `true` | Installiert beim Start verfügbare Ubuntu-Sicherheitsupdates. |
 | `PUID` / `PGID` | `845` / `845` | Legt Benutzer- und Gruppen-ID für die Serverdaten fest. `headless/` bleibt unverändert. |
 
-Standardmäßig lädt der Server den neuesten Spielstand. Ist `saves/` leer, erstellt er eine neue Welt. [Weitere Optionen im Originalprojekt](https://github.com/factoriotools/factorio-docker#environment-variables)
+Standardmäßig lädt der Server den neuesten Spielstand. Ist `saves/` leer, erstellt er eine neue Welt.
+
+[Alle Container-Parameter und Standardwerte (Englisch)](parameters.md)
 
 ## Updates
 

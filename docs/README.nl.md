@@ -136,7 +136,9 @@ Voeg deze opties toe of pas ze aan onder `environment` in [docker-compose.yml](.
 | `UPDATE_OS_ON_START` | `true` | Installeert bij het opstarten de beschikbare beveiligingsupdates voor Ubuntu. |
 | `PUID` / `PGID` | `845` / `845` | Bepaalt de gebruikers- en groeps-ID van de eigenaar van de servergegevens, behalve voor `headless/`. |
 
-Standaard laadt de server het laatst opgeslagen spel. Als `saves/` leeg is, maakt de server een nieuwe wereld aan. [Meer opties in het oorspronkelijke project](https://github.com/factoriotools/factorio-docker#environment-variables)
+Standaard laadt de server het laatst opgeslagen spel. Als `saves/` leeg is, maakt de server een nieuwe wereld aan.
+
+[Alle containerinstellingen en standaardwaarden (Engels)](parameters.md)
 
 ## Updates
 

@@ -136,7 +136,9 @@ Ajoutez ou modifiez ces options sous `environment` dans [docker-compose.yml](../
 | `UPDATE_OS_ON_START` | `true` | Installe les correctifs de sécurité Ubuntu disponibles au démarrage. |
 | `PUID` / `PGID` | `845` / `845` | Définit les identifiants de l’utilisateur et du groupe propriétaires des données du serveur, sauf pour `headless/`. |
 
-Par défaut, le serveur charge la sauvegarde la plus récente ou crée un monde si `saves/` est vide. [Autres options du projet d’origine](https://github.com/factoriotools/factorio-docker#environment-variables)
+Par défaut, le serveur charge la sauvegarde la plus récente ou crée un monde si `saves/` est vide.
+
+[Tous les paramètres du conteneur et leurs valeurs par défaut (en anglais)](parameters.md)
 
 ## Mises à jour
 

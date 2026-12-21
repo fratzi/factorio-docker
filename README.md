@@ -141,7 +141,9 @@ Edit `environment` in [docker-compose.yml](docker-compose.yml) for these options
 | `UPDATE_OS_ON_START` | `true` | Install available Ubuntu security updates on startup. |
 | `PUID` / `PGID` | `845` / `845` | Set the owner of the server data, excluding `headless/`. |
 
-By default, the server loads the newest save or creates a world if `saves/` is empty. [More upstream options](https://github.com/factoriotools/factorio-docker#environment-variables)
+By default, the server loads the newest save or creates a world if `saves/` is empty.
+
+[All container parameters and defaults](docs/parameters.md)
 
 ## Updates
 
