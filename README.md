@@ -13,8 +13,9 @@ A lightweight, Ubuntu LTS-based Docker container for running a Factorio
 Headless server on **AMD64 and ARM64**, with automatic security updates
 on startup and independent Factorio game updates.
 
-The [prebuilt Docker image](https://github.com/fratzi/factorio-docker/pkgs/container/factorio-docker)
-is publicly available on GHCR. No registry login or local build is required.
+The focus is on **timely OS security updates**. By default, the standard container installs available Ubuntu security patches at every startup without waiting for a new Docker image.
+
+Unlike images that bundle a specific Factorio release, this one runs the game files you install on your host. **You update the Factorio server yourself** by running the [installer](install-headless.sh) again and choosing Stable or Experimental.
 
 All persistent data is stored on your host under `/opt/factorio/` by default.
 

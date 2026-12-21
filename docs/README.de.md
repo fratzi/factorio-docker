@@ -11,7 +11,9 @@
 
 Mit diesem schlanken Docker-Container auf Basis von Ubuntu LTS betreibst du einen Factorio-Headless-Server auf **AMD64 und ARM64**. Beim Start installiert der Container automatisch Sicherheitsupdates. Wann du Factorio aktualisierst, entscheidest du selbst.
 
-Das [fertige Docker-Image](https://github.com/fratzi/factorio-docker/pkgs/container/factorio-docker) ist auf GHCR öffentlich verfügbar. Du kannst es ohne Anmeldung direkt herunterladen und musst es nicht selbst bauen.
+Der Schwerpunkt liegt auf **zeitnahen Sicherheitsupdates für das Betriebssystem**. Der Standardcontainer installiert verfügbare Ubuntu-Sicherheitspatches bei jedem Start, ohne dass du auf ein neues Docker-Image warten musst.
+
+Während andere Images eine feste Factorio-Version mitbringen, nutzt dieser Container die Spieldateien auf deinem Host. **Den Factorio-Server aktualisierst du selbst**, indem du das [Installationsskript](../install-headless.sh) erneut ausführst und Stable oder Experimental auswählst.
 
 Standardmäßig liegen alle dauerhaft gespeicherten Daten auf deinem Host unter `/opt/factorio/`.
 
