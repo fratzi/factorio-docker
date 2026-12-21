@@ -2,41 +2,27 @@
 
 [English](../README.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · **Español** · [Nederlands](README.nl.md)
 
-Ejecuta Factorio Headless con Docker Compose y actualiza el juego de forma independiente de la imagen de Docker.
+[Inicio rápido](#inicio-rápido) · [Dockhand](#dockhand) · [Configuración](#configuración) · [Actualizaciones](#actualizaciones) · [Opciones avanzadas](#opciones-avanzadas) · [Comparación con el proyecto original](#comparación-con-el-proyecto-original)
+
+Ejecuta Factorio en **AMD64 o ARM64** con la [imagen pública de GHCR](https://github.com/fratzi/factorio-docker/pkgs/container/factorio-docker). No necesitas iniciar sesión ni crear la imagen localmente. Los archivos del juego se guardan en `/opt/factorio/headless` en el host.
 
 [<img src="https://storage.ko-fi.com/cdn/cup-border.png" width="22" alt=""> Apoya este proyecto en Ko-fi](https://ko-fi.com/fratzi)
 
-## ¿Qué cambia respecto al proyecto original?
+## Inicio rápido
 
-| Característica | [factoriotools/factorio-docker](https://github.com/factoriotools/factorio-docker) | Este fork |
-|---|---|---|
-| Imagen base | Debian stable-slim | Ubuntu 26.04 LTS |
-| Archivos del juego | Incluidos en cada versión de la imagen | Montados desde `/opt/factorio/headless` |
-| Actualización del juego | Descargar una nueva imagen | Reemplazar los archivos del juego y reiniciar el servidor |
-| Actualizaciones de seguridad del sistema | Desplegar una imagen actualizada | Se instalan al iniciar el servidor de forma predeterminada, sin reinicios programados |
-| Procesadores | Emulación de x64 en ARM64 para versiones antiguas | Solo AMD64 y ARM64 nativos (ARM64 requiere Factorio 2.1 o posterior) |
+Para un **servidor nuevo**. Si ya tienes un mundo, consulta primero [Dockhand y servidores existentes](#dockhand). Necesitas Linux, Docker Compose, Git, Bash, GNU coreutils, wget, tar y xz.
 
-La estructura de `/factorio` y los ajustes de las partidas guardadas, los mods, Space Age y RCON siguen las convenciones del proyecto original.
-
-## 1. Instalación
-
-Usa `ghcr.io/fratzi/factorio-docker:latest` para obtener la imagen más reciente o `:1.0.0` para fijar la versión del contenedor. Ambas son compatibles con AMD64 y ARM64. Instala Factorio por separado.
-
-¿Ya tienes un servidor? Consulta primero la sección [Servidores existentes y Dockhand](#servidores-existentes-y-dockhand).
-
-Necesitas Linux, Docker Compose, Git, Bash, GNU coreutils, wget, tar y xz.
+### 1. Instalar Factorio Headless
 
 ```bash
-git clone https://github.com/fratzi/factorio-docker.git
+git clone --depth 1 https://github.com/fratzi/factorio-docker.git
 cd factorio-docker
 sudo bash install-headless.sh /opt/factorio
 ```
 
-El [instalador](../install-headless.sh) descarga la última versión estable y comprueba [la suma SHA-256 que publica Wube](https://www.factorio.com/download/sha256sums/). También puedes extraer la [versión Headless](https://factorio.com/download) que prefieras. Las carpetas `bin/` y `data/` deben quedar directamente dentro de `/opt/factorio/headless/`.
+El [instalador](../install-headless.sh) descarga la última versión estable para tu procesador y verifica [la suma SHA-256 publicada por Wube](https://www.factorio.com/download/sha256sums/).
 
-## 2. Configuración
-
-Si el servidor es nuevo, prepara la configuración antes de iniciarlo por primera vez.
+### 2. Configurar el servidor
 
 ```bash
 sudo mkdir -p /opt/factorio/config
@@ -46,6 +32,60 @@ sudoedit /opt/factorio/config/server-settings.json
 ```
 
 Elige un nombre con `name` y usa `game_password` para restringir el acceso. Para ocultar el servidor de la lista pública, asigna el valor `false` a `public` dentro de `visibility`. Para que aparezca en la lista, introduce tu `username` y tu `token` de Factorio en este archivo.
+
+### 3. Iniciar el servidor
+
+```bash
+docker compose pull
+docker compose up -d
+docker compose logs -f factorio
+```
+
+Abre el **puerto UDP 34197** en el cortafuegos. En Factorio, conéctate a `your-server:34197`. Pulsa Ctrl+C para salir de los registros y ejecuta `docker compose exec factorio rcon /players count` para ver el número de jugadores.
+
+## Dockhand
+
+Detén el servidor anterior y haz una copia de seguridad de `/opt/factorio`. Conserva el volumen, el puerto UDP y la red. En `/opt/factorio`, comprueba que existan `headless/bin/` y `headless/data/`. Si falta el juego, sigue el paso 1 en el host.
+
+En el stack existente, modifica la línea `image`. Elimina `build` y `pull_policy: never` si aparecen, descarga la imagen y vuelve a desplegar el stack. Nunca ejecutes dos servidores con los mismos datos a la vez.
+
+```yaml
+image: ghcr.io/fratzi/factorio-docker:latest
+```
+
+<details>
+<summary>Ejemplo completo de Compose para un stack nuevo</summary>
+
+```yaml
+services:
+  factorio:
+    image: ghcr.io/fratzi/factorio-docker:latest
+    restart: unless-stopped
+    stop_grace_period: 2m
+    ports:
+      - "34197:34197/udp"
+    volumes:
+      - /opt/factorio:/factorio:Z
+    environment:
+      TZ: Europe/Berlin
+      UPDATE_OS_ON_START: "true"
+      UPDATE_MODS_ON_START: "false"
+      LOAD_LATEST_SAVE: "true"
+      GENERATE_NEW_SAVE: "false"
+      DLC_SPACE_AGE: "true"
+```
+
+</details>
+
+## Configuración
+
+La [etiqueta de la imagen](https://github.com/fratzi/factorio-docker/pkgs/container/factorio-docker) define la versión del contenedor independientemente de la versión de Factorio.
+
+| Etiqueta | Uso |
+|---|---|
+| `:latest` | Imagen estándar actual, usada por defecto |
+| `:1.0.0` | Versión fija del contenedor |
+| `:rootless` | Se ejecuta como `1000:1000` y necesita permisos de escritura sobre los datos del servidor. Solo recibe parches del sistema al actualizar la imagen. |
 
 Añade o modifica estas opciones en la sección `environment` de [docker-compose.yml](../docker-compose.yml).
 
@@ -59,19 +99,13 @@ Añade o modifica estas opciones en la sección `environment` de [docker-compose
 
 Por defecto, el servidor carga la partida más reciente o crea un mundo si `saves/` está vacío. [Más opciones del proyecto original](https://github.com/factoriotools/factorio-docker#environment-variables)
 
-## 3. Inicio y conexión
-
-```bash
-docker compose pull
-docker compose up -d
-docker compose logs -f factorio
-```
-
-Abre el **puerto UDP 34197** en el cortafuegos. En Factorio, conéctate a `your-server:34197`. Pulsa Ctrl+C para salir de los registros y ejecuta `docker compose exec factorio rcon /players count` para ver el número de jugadores.
-
 ## Actualizaciones
 
-Haz una copia de seguridad de tu mundo y ejecuta estos comandos desde el directorio del proyecto para actualizar Factorio.
+**Contenedor** — Ejecuta `docker compose pull && docker compose up -d` para aplicar una nueva imagen. Publicar una imagen en GHCR no interrumpe los servidores en ejecución.
+
+**Ubuntu** — La imagen estándar instala los parches de seguridad disponibles al arrancar. No hay reinicios programados. Si el índice de actualizaciones de seguridad de Ubuntu no está disponible, el servidor muestra una advertencia y continúa el inicio.
+
+**Factorio** — Haz una copia de seguridad de tu mundo y ejecuta estos comandos desde el directorio del proyecto para actualizar Factorio.
 
 ```bash
 docker compose stop factorio
@@ -79,18 +113,30 @@ sudo bash install-headless.sh /opt/factorio
 docker compose start factorio
 ```
 
-Las versiones anteriores se conservan en `/opt/factorio/headless.previous.*`. Si el índice de actualizaciones de seguridad de Ubuntu no está disponible, el servidor muestra una advertencia y continúa el inicio.
+Las versiones anteriores se conservan en `/opt/factorio/headless.previous.*`.
 
-Para actualizar el contenedor, ejecuta `docker compose pull && docker compose up -d`. La imagen `:rootless` necesita permisos de escritura para `1000:1000` y solo recibe parches del sistema al actualizar la imagen.
+## Opciones avanzadas
 
-## Servidores existentes y Dockhand
+**Elegir la versión del juego.** Para una instalación nueva, ejecuta solo los dos primeros comandos del paso 1 y omite el instalador. Detén el servidor y extrae el [archivo Headless](https://factorio.com/download) para tu procesador en una carpeta `/opt/factorio/headless/` vacía. Coloca `bin/` y `data/` directamente dentro, sin una subcarpeta `factorio/`. Para un servidor nuevo, continúa con el paso 2.
 
-Antes del paso 1, detén el servidor anterior y haz una copia de seguridad de `/opt/factorio`. Conserva la configuración, el montaje `/opt/factorio:/factorio`, la red y el puerto UDP. En Dockhand, sustituye la línea de la imagen como se muestra abajo y elimina `build` y `pull_policy: never` si aparecen. En lugar del paso 3, descarga la imagen y vuelve a desplegar el stack.
+**Crear la imagen localmente.** Ejecuta el siguiente comando desde la raíz del repositorio. En Compose, usa `image: localhost/factorio:ubuntu` y `pull_policy: never`. Después, ejecuta `docker compose up -d`.
 
-```yaml
-services:
-  factorio:
-    image: ghcr.io/fratzi/factorio-docker:latest
+```bash
+docker build --pull -t localhost/factorio:ubuntu ./docker
 ```
+
+## Comparación con el proyecto original
+
+| Característica | [factoriotools/factorio-docker](https://github.com/factoriotools/factorio-docker) | Este fork |
+|---|---|---|
+| Imagen base | Debian stable-slim | Ubuntu 26.04 LTS |
+| Archivos del juego | Incluidos en cada versión de la imagen | Montados desde `/opt/factorio/headless` |
+| Actualización del juego | Descargar una nueva imagen | Reemplazar los archivos del juego y reiniciar el servidor |
+| Actualizaciones de seguridad del sistema | Desplegar una imagen actualizada | Se instalan al iniciar el servidor de forma predeterminada, sin reinicios programados |
+| Procesadores | Emulación de x64 en ARM64 para versiones antiguas | Solo AMD64 y ARM64 nativos (ARM64 requiere Factorio 2.1 o posterior) |
+
+La estructura de `/factorio` y los ajustes de las partidas guardadas, los mods, Space Age y RCON siguen las convenciones del proyecto original.
+
+[GitHub Actions](https://github.com/fratzi/factorio-docker/actions/workflows/ubuntu-runtime.yml) prueba ambas arquitecturas antes de publicar desde `master`. Después descarga las imágenes públicas sin iniciar sesión y las ejecuta con un programa de prueba.
 
 [Licencia MIT](../LICENSE) · Factorio es propiedad de Wube Software.
