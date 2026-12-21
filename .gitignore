@@ -1,0 +1,13 @@
+.idea/
+__pycache__/
+*.py[cod]
+.env
+/data/
+/headless/
+/config/
+/saves/
+/mods/
+/scenarios/
+/script-output/
+/factorio-headless*.tar.xz
+/docker/rcon/rcon

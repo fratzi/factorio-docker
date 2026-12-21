@@ -1,0 +1,18 @@
+services:
+  factorio:
+    build: ./docker
+    image: localhost/factorio:ubuntu
+    pull_policy: build
+    restart: unless-stopped
+    stop_grace_period: 2m
+    ports:
+      - "34197:34197/udp"
+    volumes:
+      - /opt/factorio:/factorio:Z
+    environment:
+      TZ: Europe/Berlin
+      UPDATE_OS_ON_START: "true"
+      UPDATE_MODS_ON_START: "false"
+      LOAD_LATEST_SAVE: "true"
+      GENERATE_NEW_SAVE: "false"
+      DLC_SPACE_AGE: "true"

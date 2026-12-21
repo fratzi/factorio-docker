@@ -1,0 +1,49 @@
+name: Ubuntu runtime
+on:
+  push:
+    branches: [ubuntu-headless, master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Validate scripts and Compose
+        run: |
+          for f in install-headless.sh docker/files/*.sh tests/ubuntu-runtime.sh; do bash -n "$f"; done
+          docker compose config --quiet
+      - name: Test configuration, save flags, DLC and mods
+        if: matrix.runner == 'ubuntu-24.04'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends bats jq
+          python3 -m unittest discover -s tests -v
+          bats tests/*.bats
+          shellcheck --severity=warning install-headless.sh docker/files/*.sh tests/*.sh tests/*.bats
+      - name: Build and test without downloading Factorio
+        run: |
+          docker build --pull -t localhost/factorio:ubuntu ./docker
+          bash tests/ubuntu-runtime.sh
+          docker image inspect localhost/factorio:ubuntu --format 'Size in bytes {{.Size}}'
+          docker build --target rootless -t localhost/factorio:ubuntu-rootless ./docker
+          bash tests/ubuntu-runtime.sh localhost/factorio:ubuntu-rootless --rootless
+      - name: Verify the signed security pocket during a regular start
+        shell: bash
+        run: |
+          log=$(mktemp)
+          bash tests/ubuntu-runtime.sh localhost/factorio:ubuntu --check-security 2>&1 | tee "$log"
+          grep -F 'resolute-security InRelease' "$log"
+          grep -F 'Mounted release and user ID OK' "$log"
+          if grep -Fq 'Security index unavailable' "$log"; then exit 1; fi

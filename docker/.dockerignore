@@ -1,0 +1,8 @@
+**
+!Dockerfile
+!files/
+!files/*.sh
+!files/config.ini
+!rcon/
+!rcon/main.c
+!rcon/Makefile
