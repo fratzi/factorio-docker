@@ -7,7 +7,7 @@ import subprocess
 import tempfile
 import unittest
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 FILES = ROOT / "docker" / "files"
 PATHS = {
     "SERVER_SETTINGS_FILE": ("--server-settings", "server-settings.json"),

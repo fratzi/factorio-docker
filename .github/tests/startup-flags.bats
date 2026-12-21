@@ -13,7 +13,7 @@ setup() {
   local script
   for script in docker-entrypoint.sh scenario.sh server-config.sh; do
     sed -e "s|/opt/factorio|$opt|g" -e "s|FACTORIO_VOL=/factorio|FACTORIO_VOL=$BATS_TEST_TMPDIR/volume|g" \
-      "$BATS_TEST_DIRNAME/../docker/files/$script" > "$scripts/$script"
+      "$BATS_TEST_DIRNAME/../../docker/files/$script" > "$scripts/$script"
   done
   printf '#!/bin/sh\nprintf "1000\\n"\n' > "$scripts/id"
   printf '#!/bin/sh\nexit 0\n' > "$scripts/docker-dlc.sh"

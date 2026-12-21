@@ -4,7 +4,7 @@ on:
     branches: [ubuntu-headless, master]
     paths:
       - 'docker/**'
-      - 'tests/**'
+      - '.github/tests/**'
       - 'install-headless.sh'
       - 'docker-compose.yml'
       - '.github/workflows/ubuntu-runtime.yml'
@@ -31,16 +31,16 @@ jobs:
           persist-credentials: false
       - name: Validate scripts and Compose
         run: |
-          for f in install-headless.sh docker/files/*.sh tests/ubuntu-runtime.sh; do bash -n "$f"; done
+          for f in install-headless.sh docker/files/*.sh .github/tests/ubuntu-runtime.sh; do bash -n "$f"; done
           docker compose config --quiet
       - name: Test configuration, save flags, DLC and mods
         if: matrix.runner == 'ubuntu-24.04'
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends bats jq
-          python3 -m unittest discover -s tests -v
-          bats tests/*.bats
-          shellcheck --severity=warning install-headless.sh docker/files/*.sh tests/*.sh tests/*.bats
+          python3 -m unittest discover -s .github/tests -v
+          bats .github/tests/*.bats
+          shellcheck --severity=warning install-headless.sh docker/files/*.sh .github/tests/*.sh .github/tests/*.bats
       - name: Build and test without downloading Factorio
         run: |
           labels=(
@@ -50,20 +50,20 @@ jobs:
             --label "org.opencontainers.image.description=Ubuntu LTS server for user-supplied Factorio Headless files"
           )
           docker build --pull "${labels[@]}" -t localhost/factorio:ubuntu ./docker
-          bash tests/ubuntu-runtime.sh
+          bash .github/tests/ubuntu-runtime.sh
           docker image inspect localhost/factorio:ubuntu --format 'Size in bytes {{.Size}}'
           docker build "${labels[@]}" --target rootless -t localhost/factorio:ubuntu-rootless ./docker
-          bash tests/ubuntu-runtime.sh localhost/factorio:ubuntu-rootless --rootless
+          bash .github/tests/ubuntu-runtime.sh localhost/factorio:ubuntu-rootless --rootless
       - name: Verify the signed security pocket during a regular start
         shell: bash
         run: |
           log=$(mktemp)
-          bash tests/ubuntu-runtime.sh localhost/factorio:ubuntu --check-security 2>&1 | tee "$log"
+          bash .github/tests/ubuntu-runtime.sh localhost/factorio:ubuntu --check-security 2>&1 | tee "$log"
           grep -F 'resolute-security InRelease' "$log"
           grep -F 'Mounted release and user ID OK' "$log"
           if grep -Fq 'Security index unavailable' "$log"; then exit 1; fi
       - name: Save tested images for publication
-        if: &publish github.repository == 'fratzi/factorio-docker' && github.ref == 'refs/heads/master' && github.event_name != 'pull_request'
+        if: &publish github.repository == 'fratzi/factorio-docker' && github.ref == 'refs/heads/master' && github.event_name != 'pull_request' && !contains(github.event.head_commit.message, '[skip publish]')
         run: |
           arch=$(dpkg --print-architecture)
           docker tag localhost/factorio:ubuntu "$IMAGE:build-$arch"
@@ -142,6 +142,6 @@ jobs:
           DOCKER_CONFIG=$(mktemp -d)
           export DOCKER_CONFIG
           docker compose pull factorio
-          bash tests/ubuntu-runtime.sh "$IMAGE:latest"
+          bash .github/tests/ubuntu-runtime.sh "$IMAGE:latest"
           docker pull "$IMAGE:rootless"
-          bash tests/ubuntu-runtime.sh "$IMAGE:rootless" --rootless
+          bash .github/tests/ubuntu-runtime.sh "$IMAGE:rootless" --rootless

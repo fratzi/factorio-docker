@@ -22,7 +22,7 @@ write_mixed_mod_list() {
 }
 
 run_dlc() {
-  DLC_SPACE_AGE="$1" run bash "$BATS_TEST_DIRNAME/../docker/files/docker-dlc.sh"
+  DLC_SPACE_AGE="$1" run bash "$BATS_TEST_DIRNAME/../../docker/files/docker-dlc.sh"
   [ "$status" -eq 0 ]
 }
 

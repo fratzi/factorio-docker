@@ -2,7 +2,7 @@
 
 setup() {
   bats_require_minimum_version 1.5.0
-  source "$BATS_TEST_DIRNAME/../docker/files/update-mods.sh"
+  source "$BATS_TEST_DIRNAME/../../docker/files/update-mods.sh"
 }
 
 @test "game compatibility matches the branch, including the 1.0 exception" {
@@ -56,14 +56,14 @@ CASES
     before=$(set +o)
     source "$script"
     [[ $(set +o) == "$before" ]]
-  ' bash "$BATS_TEST_DIRNAME/../docker/files/update-mods.sh"
+  ' bash "$BATS_TEST_DIRNAME/../../docker/files/update-mods.sh"
   [ "$status" -eq 0 ]
   [ -z "$output" ]
 }
 
 @test "executing the updater still processes enabled mods" {
   printf '%s\n' '{"mods":[{"name":"base","enabled":true},{"name":"example","enabled":true}]}' > "$BATS_TEST_TMPDIR/mod-list.json"
-  run bash "$BATS_TEST_DIRNAME/../docker/files/update-mods.sh" 2.0.77 "$BATS_TEST_TMPDIR" unused unused example
+  run bash "$BATS_TEST_DIRNAME/../../docker/files/update-mods.sh" 2.0.77 "$BATS_TEST_TMPDIR" unused unused example
   [ "$status" -eq 0 ]
   [ "$output" = 'Skipping mod example (listed in UPDATE_IGNORE)' ]
 }
