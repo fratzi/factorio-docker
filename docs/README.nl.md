@@ -149,6 +149,36 @@ Standaard laadt de server het laatst opgeslagen spel. Als `saves/` leeg is, maak
 
 ## Updates
 
+<details>
+<summary>Back-up maken en een vorige versie herstellen</summary>
+
+**Vóór de update** bewaar je de Compose-instellingen en noteer je de imagereferentie die de eerste opdracht toont. Stop de server en kopieer de volledige gegevensmap. Gebruik je een stackbeheerder, noteer dan de digest van de image en stop de server via de beheerinterface. Voer op de host alleen het tweede blok uit.
+
+```bash
+docker image inspect --format '{{range .RepoDigests}}{{println .}}{{end}}' "$(docker compose images -q factorio)"
+docker compose stop factorio
+```
+
+```bash
+backup=$(sudo mktemp -d /opt/factorio-backup.XXXXXXXX) &&
+  sudo cp -a /opt/factorio "$backup/" && echo "$backup"
+```
+
+Noteer het getoonde pad. Beveilig de back-up, want die bevat het spel, de opgeslagen spellen, mods, instellingen en wachtwoorden. Ga alleen verder als het kopiëren is gelukt.
+
+**Stop voor herstel de server en kies één optie**
+
+- **Volledige back-up** — Geef de huidige map `/opt/factorio` een andere naam en kopieer de map `factorio/` uit de back-up met `sudo cp -a` terug naar `/opt/factorio`. Zo herstel je de opgeslagen spellen met de bijbehorende spelversie. Een oudere versie kan een nieuwer opgeslagen spel soms niet laden.
+- **Alleen spelbestanden** — Geef `headless/` een andere naam en hernoem de gewenste map `headless.previous.*` naar `headless/`. Controleer eerst of de opgeslagen spellen en mods compatibel zijn.
+
+**Opnieuw starten**
+
+Als je de image hebt gewijzigd, vul dan bij `image` de bewaarde referentie `ghcr.io/fratzi/factorio-docker@sha256:…` in. Zet `UPDATE_OS_ON_START` en `UPDATE_MODS_ON_START` op `"false"` om updates bij het opstarten over te slaan. Deze opties herstellen geen eerdere pakketversies.
+
+Voer `docker compose up -d` uit of implementeer de stack opnieuw. Controleer de wereld en mods voordat je oude mappen `headless.previous.*` verwijdert. Schakel beveiligingsupdates na de test weer in.
+
+</details>
+
 **Factorio** — Stop de server, maak een back-up van je opgeslagen spellen en voer het installatiescript opnieuw uit in de projectmap. Kies hetzelfde kanaal om het te behouden. Start de server pas als de installatie is gelukt.
 
 Gebruik je een stackbeheerder? Stop en start de server dan via die interface. Voer op de host alleen het installatiescript uit.
@@ -184,6 +214,8 @@ De mapstructuur onder `/factorio` en de instellingen voor opgeslagen spellen, mo
 
 [Meld een kwetsbaarheid privé](https://github.com/fratzi/factorio-docker/security/advisories/new). Deel geen details over kwetsbaarheden, tokens of wachtwoorden in openbare issues.
 
+**RCON** — Stel TCP-poort 27015 niet open voor internet. De meegeleverde client gebruikt `127.0.0.1`. RCON is onversleuteld. Beperk de toegang tot `config/rconpw` en back-ups.
+
 ### Controles in de repository
 
 - **Dependabot** gebruikt de afhankelijkheidsgraaf van GitHub om te waarschuwen voor bekende kwetsbaarheden. Malwaremeldingen zijn ingeschakeld voor ondersteunde ecosystemen. Dependabot controleert dagelijks op nieuwe versies van Docker-basisimages en GitHub Actions en opent waar mogelijk pull requests voor beveiligingsupdates.
@@ -197,3 +229,5 @@ De mapstructuur onder `/factorio` en de instellingen voor opgeslagen spellen, mo
 Alle bevindingen staan in het logboek. Elke **HIGH**-melding geeft een waarschuwing. Dat geldt ook voor **CRITICAL**-meldingen zonder beschikbare oplossing. Bij een **CRITICAL**-kwetsbaarheid met een beschikbare oplossing of een onvolledige scan mislukt de controle. Tijdens de build blokkeert dit de publicatie.
 
 De geplande scan rapporteert alleen de resultaten. Hij herstart geen servers, installeert geen updates en controleert de apart gekoppelde Factorio-bestanden niet.
+
+Na 60 dagen zonder activiteit in de repository [schakelt GitHub geplande scans uit](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule). Bekijk de laatste uitvoering onder Actions.

@@ -154,6 +154,36 @@ By default, the server loads the newest save or creates a world if `saves/` is e
 
 ## Updates
 
+<details>
+<summary>Backup and rollback</summary>
+
+**Before updating**, save your Compose settings and record the current image reference below. Stop the server, then copy the entire data directory. With a stack manager, record the image digest and stop the server in its UI. Run only the second block on the host.
+
+```bash
+docker image inspect --format '{{range .RepoDigests}}{{println .}}{{end}}' "$(docker compose images -q factorio)"
+docker compose stop factorio
+```
+
+```bash
+backup=$(sudo mktemp -d /opt/factorio-backup.XXXXXXXX) &&
+  sudo cp -a /opt/factorio "$backup/" && echo "$backup"
+```
+
+Note the printed path and protect the backup. It contains the game, saves, mods, settings and passwords. Proceed only if the copy succeeds.
+
+**To roll back, stop the server and choose one option**
+
+- **Full backup** — Move the current `/opt/factorio` aside and copy the backup’s `factorio/` directory back to `/opt/factorio` with `sudo cp -a`. This restores matching game files and saves. A newer save may fail to load in an older version.
+- **Game files only** — Move `headless/` aside and rename the desired `headless.previous.*` directory to `headless/`. Check save and mod compatibility first.
+
+**Restart**
+
+If the image changed, set `image` to the recorded `ghcr.io/fratzi/factorio-docker@sha256:…` reference. To skip updates during recovery, set `UPDATE_OS_ON_START` and `UPDATE_MODS_ON_START` to `"false"`. These settings cannot undo patches or reproduce an old container’s package state.
+
+Run `docker compose up -d` or redeploy the stack. Verify the world and mods before removing old `headless.previous.*` directories. Re-enable security updates after testing.
+
+</details>
+
 **Factorio** — Stop the server, back up your saves and rerun the installer from the repository directory. Select the same channel to stay on it. Start the server only after the installation succeeds.
 
 If a stack manager controls your server, stop and start it there. Run only the installer on the host.
@@ -189,6 +219,8 @@ The `/factorio` data layout, saves, mods, Space Age and RCON follow upstream con
 
 [Report a vulnerability privately](https://github.com/fratzi/factorio-docker/security/advisories/new). Keep security details, tokens and passwords out of public issues.
 
+**RCON** — Keep TCP 27015 private. The bundled client uses `127.0.0.1`. RCON is unencrypted, so restrict access to `config/rconpw` and backups.
+
 ### Repository checks
 
 - **Dependabot** uses GitHub’s dependency graph to flag known vulnerabilities. Malware alerts are enabled for supported ecosystems. Dependabot checks for new versions of Docker base images and GitHub Actions daily and opens pull requests for eligible security fixes.
@@ -202,3 +234,5 @@ The `/factorio` data layout, saves, mods, Space Age and RCON follow upstream con
 The log lists all findings. Every **HIGH** finding triggers a warning, as does a **CRITICAL** finding without a known fix. A **CRITICAL** finding with a fix or an incomplete scan fails the check. At build time, this blocks publication.
 
 The scheduled scan only reports results. It does not restart servers, install updates or inspect the separately mounted Factorio files.
+
+GitHub [disables scheduled scans](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule) after 60 days of repository inactivity. Check the latest run in Actions.

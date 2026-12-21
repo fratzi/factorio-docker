@@ -149,6 +149,36 @@ Por defecto, el servidor carga la partida más reciente o crea un mundo si `save
 
 ## Actualizaciones
 
+<details>
+<summary>Copia de seguridad y vuelta a una versión anterior</summary>
+
+**Antes de actualizar**, guarda la configuración de Compose y anota la referencia de la imagen que muestra el primer comando. Detén el servidor y copia todo el directorio de datos. Si usas un gestor de stacks, consulta el digest de la imagen y detén el servidor desde su interfaz. En el host, ejecuta solo el segundo bloque.
+
+```bash
+docker image inspect --format '{{range .RepoDigests}}{{println .}}{{end}}' "$(docker compose images -q factorio)"
+docker compose stop factorio
+```
+
+```bash
+backup=$(sudo mktemp -d /opt/factorio-backup.XXXXXXXX) &&
+  sudo cp -a /opt/factorio "$backup/" && echo "$backup"
+```
+
+Anota la ruta que aparece en pantalla. Protege la copia porque contiene el juego, las partidas, los mods, la configuración y las contraseñas. Continúa solo si la copia se completó correctamente.
+
+**Para volver a una versión anterior, detén el servidor y elige una opción**
+
+- **Copia completa** — Cambia el nombre del directorio actual `/opt/factorio` y copia el directorio `factorio/` de la copia de seguridad a `/opt/factorio` con `sudo cp -a`. Así recuperas las partidas junto con su versión del juego. Una versión anterior podría no cargar partidas más recientes.
+- **Solo archivos del juego** — Cambia el nombre de `headless/` y renombra el directorio `headless.previous.*` que quieras recuperar a `headless/`. Comprueba primero la compatibilidad de las partidas y los mods.
+
+**Reinicio**
+
+Si cambiaste de imagen, usa la referencia guardada `ghcr.io/fratzi/factorio-docker@sha256:…` en `image`. Para omitir las actualizaciones al arrancar, pon `UPDATE_OS_ON_START` y `UPDATE_MODS_ON_START` en `"false"`. Estas opciones no restauran las versiones anteriores de los paquetes.
+
+Ejecuta `docker compose up -d` o vuelve a desplegar el stack. Comprueba el mundo y los mods antes de eliminar los directorios antiguos `headless.previous.*`. Reactiva las actualizaciones de seguridad tras la prueba.
+
+</details>
+
 **Factorio** — Detén el servidor, haz una copia de seguridad de las partidas y vuelve a ejecutar el instalador desde el directorio del proyecto. Selecciona el mismo canal para conservarlo. Inicia el servidor solo si la instalación se ha completado correctamente.
 
 Si usas un gestor de stacks, detén e inicia el servidor desde su interfaz. En el host, ejecuta solo el instalador.
@@ -184,6 +214,8 @@ La estructura de `/factorio` y los ajustes de las partidas guardadas, los mods, 
 
 [Informar de una vulnerabilidad en privado](https://github.com/fratzi/factorio-docker/security/advisories/new). Evita compartir detalles de seguridad, tokens o contraseñas en incidencias públicas.
 
+**RCON** — No expongas el puerto TCP 27015 a Internet. El cliente incluido usa `127.0.0.1`. RCON no cifra la comunicación. Restringe el acceso a `config/rconpw` y a las copias de seguridad.
+
 ### Comprobaciones del repositorio
 
 - **Dependabot** utiliza el grafo de dependencias de GitHub para detectar vulnerabilidades conocidas. Las alertas de malware están activadas para los ecosistemas compatibles. Dependabot busca a diario nuevas versiones de las imágenes base de Docker y de las acciones de GitHub. Abre solicitudes de cambios cuando puede aplicar un parche de seguridad.
@@ -197,3 +229,5 @@ La estructura de `/factorio` y los ajustes de las partidas guardadas, los mods, 
 El registro incluye todos los hallazgos. Las vulnerabilidades **HIGH** y las **CRITICAL** sin parche generan advertencias. Si existe un parche para una vulnerabilidad **CRITICAL** o el análisis queda incompleto, la comprobación falla. Durante la creación de la imagen, este fallo bloquea la publicación.
 
 El análisis programado solo informa de los resultados. No reinicia servidores, no instala actualizaciones ni analiza los archivos de Factorio montados por separado.
+
+Tras 60 días sin actividad en el repositorio, [GitHub desactiva los análisis programados](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule). Consulta la última ejecución en Actions.

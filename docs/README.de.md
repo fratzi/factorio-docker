@@ -149,6 +149,36 @@ Standardmäßig lädt der Server den neuesten Spielstand. Ist `saves/` leer, ers
 
 ## Updates
 
+<details>
+<summary>Backup und Rollback</summary>
+
+**Vor dem Update** speicherst du deine Compose-Einstellungen und notierst dir die unten ausgegebene Image-Referenz. Stoppe den Server und kopiere dann das gesamte Datenverzeichnis. Bei einem verwalteten Stack liest du den Image-Digest in der Oberfläche ab und stoppst dort den Server. Auf dem Host führst du nur den zweiten Block aus.
+
+```bash
+docker image inspect --format '{{range .RepoDigests}}{{println .}}{{end}}' "$(docker compose images -q factorio)"
+docker compose stop factorio
+```
+
+```bash
+backup=$(sudo mktemp -d /opt/factorio-backup.XXXXXXXX) &&
+  sudo cp -a /opt/factorio "$backup/" && echo "$backup"
+```
+
+Notiere dir den ausgegebenen Pfad. Schütze die Sicherung, denn sie enthält Spiel, Spielstände, Mods, Einstellungen und Passwörter. Fahre nur fort, wenn die Kopie erfolgreich war.
+
+**Für ein Rollback stoppst du den Server und wählst eine Option**
+
+- **Komplette Sicherung** — Benenne das aktuelle Verzeichnis `/opt/factorio` um und kopiere `factorio/` aus der Sicherung mit `sudo cp -a` zurück nach `/opt/factorio`. So passen Spielversion und Spielstände zusammen. Ältere Versionen können neuere Spielstände unter Umständen nicht laden.
+- **Nur Spieldateien** — Benenne `headless/` um und gib dem gewünschten Verzeichnis `headless.previous.*` den Namen `headless/`. Prüfe vorher, ob Spielstände und Mods kompatibel sind.
+
+**Neustart**
+
+Wenn du das Image gewechselt hast, trage bei `image` die gesicherte Referenz `ghcr.io/fratzi/factorio-docker@sha256:…` ein. Mit `UPDATE_OS_ON_START` und `UPDATE_MODS_ON_START` auf `"false"` überspringst du Updates beim Start. Die Optionen stellen keinen früheren Paketstand wieder her.
+
+Führe `docker compose up -d` aus oder deploye den Stack erneut. Prüfe Welt und Mods, bevor du alte `headless.previous.*`-Verzeichnisse entfernst. Aktiviere die Sicherheitsupdates nach dem Test wieder.
+
+</details>
+
 **Factorio** — Stoppe den Server, sichere deine Spielstände und starte das Skript im Projektverzeichnis erneut. Wähle denselben Kanal, wenn du ihn beibehalten möchtest. Starte den Server erst nach erfolgreicher Installation.
 
 Bei einem verwalteten Stack stoppst und startest du den Server in der Oberfläche. Auf dem Host führst du nur das Installationsskript aus.
@@ -184,6 +214,8 @@ Die Verzeichnisstruktur unter `/factorio` und die Einstellungen für Spielständ
 
 [Sicherheitslücke vertraulich melden](https://github.com/fratzi/factorio-docker/security/advisories/new). Bitte poste keine Details zu Sicherheitslücken, Tokens oder Passwörter in öffentlichen Issues.
 
+**RCON** — Gib TCP-Port 27015 nicht öffentlich frei. Der mitgelieferte Client nutzt `127.0.0.1`. RCON ist unverschlüsselt. Beschränke den Zugriff auf `config/rconpw` und Backups.
+
 ### Prüfungen im Repository
 
 - **Dependabot** nutzt den Abhängigkeitsgraphen von GitHub, um vor bekannten Schwachstellen zu warnen. Für unterstützte Ökosysteme sind auch Malware-Warnungen aktiviert. Dependabot prüft täglich auf neue Versionen der Docker-Basisimages und GitHub Actions und öffnet Pull Requests für geeignete Sicherheitsupdates.
@@ -197,3 +229,5 @@ Die Verzeichnisstruktur unter `/factorio` und die Einstellungen für Spielständ
 Alle Funde stehen im Protokoll. Für jeden **HIGH**-Fund und für **CRITICAL**-Funde ohne verfügbare Korrektur gibt es eine Warnung. Bei einem **CRITICAL**-Fund mit verfügbarer Korrektur oder einem unvollständigen Scan schlägt die Prüfung fehl. Beim Build blockiert das die Veröffentlichung.
 
 Der geplante Scan meldet nur Ergebnisse. Er startet keine Server neu, installiert keine Updates und erfasst die separat eingebundenen Factorio-Dateien nicht.
+
+Nach 60 Tagen ohne Aktivität im Repository [deaktiviert GitHub geplante Scans](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule). Unter Actions siehst du den letzten Lauf.

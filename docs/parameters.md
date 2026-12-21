@@ -51,7 +51,9 @@ Common presets include `default`, `rich-resources`, `marathon`, `death-world`, `
 | `BIND` | Unset | Bind to a local IPv4 or IPv6 address. An explicit port in `0.0.0.0:34201` or `[::]:34201` overrides `PORT`. A bare IPv6 address uses `PORT`. |
 | `RCON_PORT` | `27015` | TCP port for RCON, the bundled client and the health check. |
 
-The first run generates `CONFIG/rconpw` if missing. Keep it private. The bundled client connects over loopback, so you can run `docker compose exec factorio rcon /players count` without publishing the RCON port.
+The server generates `CONFIG/rconpw` with `umask 077` (mode `0600`) if it is missing. Existing files keep their permissions. For an existing installation, check that only the server account can read the file and protect any backups that contain it.
+
+RCON sends credentials and commands in cleartext. Keep TCP 27015 off public networks and limit access from other containers. The bundled client connects to `127.0.0.1`, so you can run `docker compose exec factorio rcon /players count` without publishing the RCON port.
 
 ## Mods and Space Age
 

@@ -149,6 +149,36 @@ Par défaut, le serveur charge la sauvegarde la plus récente ou crée un monde 
 
 ## Mises à jour
 
+<details>
+<summary>Sauvegarde et retour à une version précédente</summary>
+
+**Avant la mise à jour**, conservez votre configuration Compose et notez la référence de l’image affichée par la première commande. Arrêtez le serveur, puis copiez tout le répertoire de données. Si vous gérez la stack via une interface, relevez le digest de l’image et arrêtez le serveur dans cette interface. Sur l’hôte, exécutez uniquement le deuxième bloc.
+
+```bash
+docker image inspect --format '{{range .RepoDigests}}{{println .}}{{end}}' "$(docker compose images -q factorio)"
+docker compose stop factorio
+```
+
+```bash
+backup=$(sudo mktemp -d /opt/factorio-backup.XXXXXXXX) &&
+  sudo cp -a /opt/factorio "$backup/" && echo "$backup"
+```
+
+Notez le chemin affiché. Protégez la copie, car elle contient le jeu, les parties, les mods, les paramètres et les mots de passe. Ne continuez que si la copie a réussi.
+
+**Pour revenir en arrière, arrêtez le serveur et choisissez une option**
+
+- **Sauvegarde complète** — Renommez le répertoire actuel `/opt/factorio`, puis recopiez le dossier `factorio/` de la sauvegarde vers `/opt/factorio` avec `sudo cp -a`. Vous retrouverez ainsi les parties et la version du jeu correspondante. Une ancienne version peut refuser de charger une partie plus récente.
+- **Fichiers du jeu uniquement** — Renommez `headless/`, puis donnez le nom `headless/` au répertoire `headless.previous.*` de votre choix. Vérifiez d’abord la compatibilité des parties et des mods.
+
+**Redémarrage**
+
+Si vous avez changé d’image, indiquez la référence enregistrée `ghcr.io/fratzi/factorio-docker@sha256:…` dans `image`. Pour ignorer les mises à jour au démarrage, réglez `UPDATE_OS_ON_START` et `UPDATE_MODS_ON_START` sur `"false"`. Ces options ne rétablissent pas les anciennes versions des paquets.
+
+Exécutez `docker compose up -d` ou redéployez la stack. Vérifiez la partie et les mods avant de supprimer les anciens répertoires `headless.previous.*`. Réactivez les mises à jour de sécurité après le test.
+
+</details>
+
 **Factorio** — Arrêtez le serveur, copiez vos sauvegardes en lieu sûr et relancez le script depuis le dépôt. Sélectionnez le même canal pour le conserver. Redémarrez le serveur une fois l’installation réussie.
 
 Si vous utilisez une interface de gestion, arrêtez et démarrez le serveur depuis cette interface. Sur l’hôte, exécutez uniquement le script d’installation.
@@ -184,6 +214,8 @@ L’organisation de `/factorio` et les réglages des sauvegardes, des mods, de S
 
 [Signaler une vulnérabilité en privé](https://github.com/fratzi/factorio-docker/security/advisories/new). Ne publiez aucun détail sur une faille, aucun jeton ni aucun mot de passe dans une issue publique.
 
+**RCON** — N’exposez pas le port TCP 27015 à Internet. Le client fourni utilise `127.0.0.1`. RCON fonctionne en clair. Limitez l’accès à `config/rconpw` et aux sauvegardes.
+
 ### Contrôles du dépôt
 
 - **Dependabot** utilise le graphe de dépendances de GitHub pour signaler les vulnérabilités connues. Les alertes de logiciels malveillants sont activées pour les écosystèmes pris en charge. Dependabot vérifie chaque jour les versions des images Docker de base et des actions GitHub. Il ouvre des pull requests pour les correctifs de sécurité compatibles.
@@ -197,3 +229,5 @@ L’organisation de `/factorio` et les réglages des sauvegardes, des mods, de S
 Le journal répertorie toutes les vulnérabilités. Celles de niveau **HIGH** et celles de niveau **CRITICAL** sans correctif déclenchent un avertissement. Une vulnérabilité **CRITICAL** avec correctif ou une analyse incomplète fait échouer le contrôle. Lors de la construction, cet échec bloque la publication.
 
 L’analyse planifiée se limite à signaler les résultats. Elle ne redémarre aucun serveur, n’installe aucune mise à jour et ne couvre pas les fichiers de Factorio montés séparément.
+
+Après 60 jours sans activité dans le dépôt, [GitHub désactive les analyses planifiées](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule). Consultez la dernière exécution dans Actions.
