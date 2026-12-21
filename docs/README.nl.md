@@ -1,5 +1,11 @@
 # Factorio Docker · Ubuntu-editie
 
+[![Ubuntu runtime](https://github.com/fratzi/factorio-docker/actions/workflows/ubuntu-runtime.yml/badge.svg?branch=master)](https://github.com/fratzi/factorio-docker/actions/workflows/ubuntu-runtime.yml)
+[![GHCR 1.0.0](https://img.shields.io/badge/GHCR-1.0.0-1674C1?logo=docker&logoColor=white)](https://github.com/fratzi/factorio-docker/pkgs/container/factorio-docker)
+[![Ubuntu 26.04 LTS](https://img.shields.io/badge/Ubuntu-26.04%20LTS-E95420?logo=ubuntu&logoColor=white)](../docker/Dockerfile)
+[![AMD64 and ARM64](https://img.shields.io/badge/arch-AMD64%20%7C%20ARM64-167D78)](https://github.com/fratzi/factorio-docker/pkgs/container/factorio-docker)
+[![MIT](https://img.shields.io/badge/license-MIT-7657AA)](../LICENSE)
+
 [English](../README.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Español](README.es.md) · **Nederlands**
 
 Met deze lichte Docker-container op basis van Ubuntu LTS draai je een Factorio Headless-server op **AMD64 en ARM64**. De container installeert bij het opstarten automatisch beveiligingsupdates. Je bepaalt zelf wanneer je Factorio bijwerkt.
