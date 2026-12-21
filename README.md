@@ -1,6 +1,7 @@
 # Factorio Docker · Ubuntu edition
 
 [![Ubuntu runtime](https://github.com/fratzi/factorio-docker/actions/workflows/ubuntu-runtime.yml/badge.svg?branch=master)](https://github.com/fratzi/factorio-docker/actions/workflows/ubuntu-runtime.yml)
+[![Trivy](https://github.com/fratzi/factorio-docker/actions/workflows/trivy.yml/badge.svg?branch=master)](https://github.com/fratzi/factorio-docker/actions/workflows/trivy.yml)
 [![GHCR 1.0.0](https://img.shields.io/badge/GHCR-1.0.0-1674C1?logo=docker&logoColor=white)](https://github.com/fratzi/factorio-docker/pkgs/container/factorio-docker)
 [![Ubuntu 26.04 LTS](https://img.shields.io/badge/Ubuntu-26.04%20LTS-E95420?logo=ubuntu&logoColor=white)](docker/Dockerfile)
 [![AMD64 and ARM64](https://img.shields.io/badge/arch-AMD64%20%7C%20ARM64-167D78)](https://github.com/fratzi/factorio-docker/pkgs/container/factorio-docker)
@@ -181,5 +182,13 @@ The installer keeps the previous game files in `/opt/factorio/headless.previous.
 The `/factorio` data layout, saves, mods, Space Age and RCON follow upstream conventions.
 
 [GitHub Actions](https://github.com/fratzi/factorio-docker/actions/workflows/ubuntu-runtime.yml) tests both architectures before publishing from `master`, then pulls and starts the public images with a stand-in executable.
+
+## Container security
+
+[Trivy](https://github.com/fratzi/factorio-docker/actions/workflows/trivy.yml) checks both AMD64 and ARM64 images before publication. Every four hours, GitHub Actions also scans `latest`, `rootless` and `1.0.0` directly from GHCR.
+
+The log lists all findings. Every **HIGH** finding triggers a warning, as does a **CRITICAL** finding without a known fix. A **CRITICAL** finding with a fix or an incomplete scan fails the check. At build time, this blocks publication.
+
+The scheduled scan only reports results. It does not restart servers, install updates or inspect the separately mounted Factorio files.
 
 [MIT license](LICENSE) · Factorio belongs to Wube Software.

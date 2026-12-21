@@ -1,6 +1,7 @@
 # Factorio Docker · Ubuntu-Edition
 
 [![Ubuntu runtime](https://github.com/fratzi/factorio-docker/actions/workflows/ubuntu-runtime.yml/badge.svg?branch=master)](https://github.com/fratzi/factorio-docker/actions/workflows/ubuntu-runtime.yml)
+[![Trivy](https://github.com/fratzi/factorio-docker/actions/workflows/trivy.yml/badge.svg?branch=master)](https://github.com/fratzi/factorio-docker/actions/workflows/trivy.yml)
 [![GHCR 1.0.0](https://img.shields.io/badge/GHCR-1.0.0-1674C1?logo=docker&logoColor=white)](https://github.com/fratzi/factorio-docker/pkgs/container/factorio-docker)
 [![Ubuntu 26.04 LTS](https://img.shields.io/badge/Ubuntu-26.04%20LTS-E95420?logo=ubuntu&logoColor=white)](../docker/Dockerfile)
 [![AMD64 and ARM64](https://img.shields.io/badge/arch-AMD64%20%7C%20ARM64-167D78)](https://github.com/fratzi/factorio-docker/pkgs/container/factorio-docker)
@@ -176,5 +177,13 @@ Das Skript behält die bisherigen Spieldateien unter `/opt/factorio/headless.pre
 Die Verzeichnisstruktur unter `/factorio` und die Einstellungen für Spielstände, Mods, Space Age und RCON entsprechen dem Original.
 
 [GitHub Actions](https://github.com/fratzi/factorio-docker/actions/workflows/ubuntu-runtime.yml) testet beide Architekturen vor der Veröffentlichung aus `master`. Danach lädt der Workflow die öffentlichen Images ohne Anmeldung herunter und startet sie mit einem Testprogramm.
+
+## Container-Sicherheit
+
+[Trivy](https://github.com/fratzi/factorio-docker/actions/workflows/trivy.yml) prüft die Images für AMD64 und ARM64 vor der Veröffentlichung. Alle vier Stunden prüft GitHub Actions zusätzlich `latest`, `rootless` und `1.0.0` direkt aus GHCR.
+
+Alle Funde stehen im Protokoll. Für jeden **HIGH**-Fund und für **CRITICAL**-Funde ohne verfügbare Korrektur gibt es eine Warnung. Bei einem **CRITICAL**-Fund mit verfügbarer Korrektur oder einem unvollständigen Scan schlägt die Prüfung fehl. Beim Build blockiert das die Veröffentlichung.
+
+Der geplante Scan meldet nur Ergebnisse. Er startet keine Server neu, installiert keine Updates und erfasst die separat eingebundenen Factorio-Dateien nicht.
 
 [MIT-Lizenz](../LICENSE) · Factorio gehört Wube Software.

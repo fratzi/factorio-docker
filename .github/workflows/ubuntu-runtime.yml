@@ -5,6 +5,7 @@ on:
     paths:
       - 'docker/**'
       - '.github/tests/**'
+      - '.github/scripts/trivy*'
       - 'install-headless.sh'
       - 'docker-compose.yml'
       - '.github/workflows/ubuntu-runtime.yml'
@@ -33,6 +34,7 @@ jobs:
         run: |
           for f in install-headless.sh docker/files/*.sh .github/tests/ubuntu-runtime.sh; do bash -n "$f"; done
           docker compose config --quiet
+          shellcheck --severity=warning .github/scripts/trivy.sh
       - name: Test configuration, save flags, DLC and mods
         if: matrix.runner == 'ubuntu-24.04'
         run: |
@@ -62,6 +64,8 @@ jobs:
           grep -F 'resolute-security InRelease' "$log"
           grep -F 'Mounted release and user ID OK' "$log"
           if grep -Fq 'Security index unavailable' "$log"; then exit 1; fi
+      - name: Scan both tested images before publication
+        run: bash .github/scripts/trivy.sh docker localhost/factorio:ubuntu localhost/factorio:ubuntu-rootless
       - name: Save tested images for publication
         if: &publish github.repository == 'fratzi/factorio-docker' && github.ref == 'refs/heads/master' && github.event_name != 'pull_request' && !contains(github.event.head_commit.message, '[skip publish]')
         run: |

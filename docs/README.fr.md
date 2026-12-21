@@ -1,6 +1,7 @@
 # Factorio Docker · édition Ubuntu
 
 [![Ubuntu runtime](https://github.com/fratzi/factorio-docker/actions/workflows/ubuntu-runtime.yml/badge.svg?branch=master)](https://github.com/fratzi/factorio-docker/actions/workflows/ubuntu-runtime.yml)
+[![Trivy](https://github.com/fratzi/factorio-docker/actions/workflows/trivy.yml/badge.svg?branch=master)](https://github.com/fratzi/factorio-docker/actions/workflows/trivy.yml)
 [![GHCR 1.0.0](https://img.shields.io/badge/GHCR-1.0.0-1674C1?logo=docker&logoColor=white)](https://github.com/fratzi/factorio-docker/pkgs/container/factorio-docker)
 [![Ubuntu 26.04 LTS](https://img.shields.io/badge/Ubuntu-26.04%20LTS-E95420?logo=ubuntu&logoColor=white)](../docker/Dockerfile)
 [![AMD64 and ARM64](https://img.shields.io/badge/arch-AMD64%20%7C%20ARM64-167D78)](https://github.com/fratzi/factorio-docker/pkgs/container/factorio-docker)
@@ -176,5 +177,13 @@ Le script conserve les anciens fichiers du jeu dans `/opt/factorio/headless.prev
 L’organisation de `/factorio` et les réglages des sauvegardes, des mods, de Space Age et de RCON suivent les conventions du projet d’origine.
 
 [GitHub Actions](https://github.com/fratzi/factorio-docker/actions/workflows/ubuntu-runtime.yml) teste les deux architectures avant la publication depuis `master`, puis télécharge les images publiques sans authentification et les démarre avec un programme de test.
+
+## Sécurité des conteneurs
+
+[Trivy](https://github.com/fratzi/factorio-docker/actions/workflows/trivy.yml) analyse les images AMD64 et ARM64 avant leur publication. Toutes les quatre heures, GitHub Actions analyse aussi `latest`, `rootless` et `1.0.0` directement depuis GHCR.
+
+Le journal répertorie toutes les vulnérabilités. Celles de niveau **HIGH** et celles de niveau **CRITICAL** sans correctif déclenchent un avertissement. Une vulnérabilité **CRITICAL** avec correctif ou une analyse incomplète fait échouer le contrôle. Lors de la construction, cet échec bloque la publication.
+
+L’analyse planifiée se limite à signaler les résultats. Elle ne redémarre aucun serveur, n’installe aucune mise à jour et ne couvre pas les fichiers de Factorio montés séparément.
 
 [Licence MIT](../LICENSE) · Factorio appartient à Wube Software.

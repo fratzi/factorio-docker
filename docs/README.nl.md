@@ -1,6 +1,7 @@
 # Factorio Docker · Ubuntu-editie
 
 [![Ubuntu runtime](https://github.com/fratzi/factorio-docker/actions/workflows/ubuntu-runtime.yml/badge.svg?branch=master)](https://github.com/fratzi/factorio-docker/actions/workflows/ubuntu-runtime.yml)
+[![Trivy](https://github.com/fratzi/factorio-docker/actions/workflows/trivy.yml/badge.svg?branch=master)](https://github.com/fratzi/factorio-docker/actions/workflows/trivy.yml)
 [![GHCR 1.0.0](https://img.shields.io/badge/GHCR-1.0.0-1674C1?logo=docker&logoColor=white)](https://github.com/fratzi/factorio-docker/pkgs/container/factorio-docker)
 [![Ubuntu 26.04 LTS](https://img.shields.io/badge/Ubuntu-26.04%20LTS-E95420?logo=ubuntu&logoColor=white)](../docker/Dockerfile)
 [![AMD64 and ARM64](https://img.shields.io/badge/arch-AMD64%20%7C%20ARM64-167D78)](https://github.com/fratzi/factorio-docker/pkgs/container/factorio-docker)
@@ -176,5 +177,13 @@ Het script bewaart de vorige spelbestanden in `/opt/factorio/headless.previous.*
 De mapstructuur onder `/factorio` en de instellingen voor opgeslagen spellen, mods, Space Age en RCON volgen het oorspronkelijke project.
 
 [GitHub Actions](https://github.com/fratzi/factorio-docker/actions/workflows/ubuntu-runtime.yml) test beide architecturen vóór publicatie vanuit `master`. Daarna downloadt de workflow de openbare images zonder in te loggen en start ze met een testprogramma.
+
+## Containerbeveiliging
+
+[Trivy](https://github.com/fratzi/factorio-docker/actions/workflows/trivy.yml) controleert de images voor AMD64 en ARM64 vóór publicatie. Elke vier uur scant GitHub Actions ook `latest`, `rootless` en `1.0.0` rechtstreeks vanuit GHCR.
+
+Alle bevindingen staan in het logboek. Elke **HIGH**-melding geeft een waarschuwing. Dat geldt ook voor **CRITICAL**-meldingen zonder beschikbare oplossing. Bij een **CRITICAL**-kwetsbaarheid met een beschikbare oplossing of een onvolledige scan mislukt de controle. Tijdens de build blokkeert dit de publicatie.
+
+De geplande scan rapporteert alleen de resultaten. Hij herstart geen servers, installeert geen updates en controleert de apart gekoppelde Factorio-bestanden niet.
 
 [MIT-licentie](../LICENSE) · Factorio is eigendom van Wube Software.

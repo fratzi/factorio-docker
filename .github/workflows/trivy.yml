@@ -1,0 +1,32 @@
+name: Trivy
+on:
+  schedule:
+    - cron: '17 */4 * * *'
+  workflow_dispatch:
+  push:
+    branches: [master]
+    paths:
+      - '.github/workflows/trivy.yml'
+      - '.github/scripts/trivy*'
+
+permissions:
+  contents: read
+
+jobs:
+  scan:
+    if: github.repository == 'fratzi/factorio-docker'
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Scan published images without running them
+        env:
+          IMAGE: ghcr.io/fratzi/factorio-docker
+        run: |
+          bash .github/scripts/trivy.sh remote "$IMAGE:latest" "$IMAGE:rootless" "$IMAGE:1.0.0"
