@@ -1,7 +1,7 @@
 name: Ubuntu runtime
 on:
   push:
-    branches: [ubuntu-headless, master]
+    branches: [master]
     paths:
       - 'docker/**'
       - '.github/tests/**'
