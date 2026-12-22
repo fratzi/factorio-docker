@@ -11,7 +11,7 @@
 
 A lightweight, Ubuntu LTS-based Docker container for running a Factorio
 Headless server on **AMD64 and ARM64**, with automatic security updates
-on startup and independent Factorio game updates.
+on startup and independent [Factorio game](https://www.factorio.com/) updates.
 
 The focus is on **timely OS security updates**. By default, the standard container installs available Ubuntu security patches at every startup without waiting for a new Docker image.
 
